@@ -404,3 +404,75 @@ console.log("ALL VERIFICATION CHECKS PASSED SUCCESSFULLY!");
 
   console.log("  ✓ Visual editor language selector & settings cache notice verified");
 }
+
+// --- 10. BMS_BLE-HA 3.x entities: probes, MOSFET, problems, limits, balancing ---
+{
+  const P = "r_test", D = "dev-bms";
+  const rows = [
+    ["binary_sensor", "charging", null, "battery_charging", "off", {}],
+    ["binary_sensor", "balancer", "balancer", null, "on", { balancing_cells: "0100" }],
+    ["binary_sensor", "problem", null, "problem", "on", { problem_code: "0x2" }],
+    ["binary_sensor", "charge_mosfet", "charge_mosfet", "power", "off", {}],
+    ["binary_sensor", "discharge_mosfet", "discharge_mosfet", "power", "on", {}],
+    ["sensor", "battery", null, "battery", "91", {}],
+    ["sensor", "voltage", null, "voltage", "13.3", {}],
+    ["sensor", "current", "current", "current", "0", {}],
+    ["sensor", "sensor_1_generic_temperature", "temperature_generic", "temperature", "18.0", {}],
+    ["sensor", "sensor_2_mosfet_temperature", "temperature_mosfet", "temperature", "19.0", {}],
+    ["sensor", "temperature", null, "temperature", "18.5", {}],
+    ["sensor", "delta_cell_voltage", "delta_cell_voltage", "voltage", "0.004", { cell_voltages: [3.333, 3.335, 3.331, 3.333] }],
+    ["sensor", "problem_severity", "problem_severity", "enum", "protect", {}],
+    ["sensor", "problem_description", "problem_description", null, "Cell undervoltage (protect)", { problems: [{ kind: "cell_uvp", level: "protect", text: "Cell undervoltage" }] }],
+    ["sensor", "cell_undervoltage_limit", "limit_cell_uvp", "voltage", "2.5", { unit_of_measurement: "V" }],
+  ];
+  const hass = { states: {}, entities: {}, devices: { [D]: { id: D, name: "BMS" } } };
+  for (const [dom, obj, tk, dc, st, attrs] of rows) {
+    const id = `${dom}.${P}_${obj}`;
+    hass.states[id] = { entity_id: id, state: st, attributes: Object.assign(dc ? { device_class: dc } : {}, attrs) };
+    hass.entities[id] = { entity_id: id, device_id: D, platform: "bms_ble", translation_key: tk || undefined };
+  }
+
+  const found = mod.autoDiscoverEntities(hass, D);
+  assert.strictEqual(found.temperature, `sensor.${P}_temperature`, "Основна температура — середня, а не окремий датчик");
+  assert.strictEqual(found.charge_mosfet, `binary_sensor.${P}_charge_mosfet`);
+  assert.strictEqual(found.problem_description, `sensor.${P}_problem_description`);
+  const probes = mod.deviceTemperatureProbes(hass, D);
+  assert.deepStrictEqual(probes.map((p) => [p.index, p.kind]), [[1, "generic"], [2, "mosfet"]], "Окремі датчики температури впорядковані");
+  assert.deepStrictEqual(mod.deviceLimitEntities(hass, D).map((l) => l.key), ["cell_uvp"]);
+
+  for (const lang of ["uk", "en"]) {
+    const card = Object.create(mod.HaBmsBleCard.prototype);
+    card._config = { entities: { device_id: D } };
+    card._hass = hass;
+    card._lang = lang;
+    card._t = (k) => mod.I18N[lang][k] || k;
+    card._tab = "info";
+    card._resolvedEntities = { ...found };
+    const html = card._renderFullView();
+    assert.ok(html.includes(`${mod.I18N[lang].lbl_temp_probe} 1`), `[${lang}] плитка датчика температури 1`);
+    assert.ok(html.includes(`${mod.I18N[lang].lbl_temp_probe} 2 · ${mod.I18N[lang].temp_kind_mosfet}`), `[${lang}] плитка датчика MOSFET`);
+    assert.ok(html.includes(`data-entity-id="sensor.${P}_sensor_2_mosfet_temperature"`) || html.includes(`sensor.${P}_sensor_2_mosfet_temperature`), `[${lang}] датчик клікабельний`);
+    assert.ok(html.includes("Cell undervoltage"), `[${lang}] текст проблеми з problem_description`);
+    assert.ok(html.includes(mod.I18N[lang].func_charge_mosfet) && html.includes(mod.I18N[lang].state_blocked), `[${lang}] ключ заряду заблоковано`);
+    assert.ok(html.includes(mod.I18N[lang].func_discharge_mosfet) && html.includes(mod.I18N[lang].state_allowed), `[${lang}] ключ розряду дозволено`);
+    assert.ok(html.includes(mod.I18N[lang].severity_protect), `[${lang}] рівень проблем`);
+    assert.ok(html.includes(mod.I18N[lang].limit_cell_uvp) && html.includes("2.500 V"), `[${lang}] поріг захисту`);
+    assert.ok(/class="cell-row balancing" data-cell-idx="1"/.test(html), `[${lang}] балансування за атрибутом balancing_cells`);
+    assert.ok(!/class="cell-row balancing" data-cell-idx="0"/.test(html), `[${lang}] неактивна комірка без балансування`);
+    // повторне оновлення hass не ламає кеш
+    card._hass = { ...hass, states: { ...hass.states } };
+    assert.ok(card._renderFullView().includes(`${mod.I18N[lang].lbl_temp_probe} 1`), `[${lang}] після нового hass плитки лишаються`);
+  }
+
+  // Старий формат: атрибут cells і без нових сенсорів — нічого не ламається
+  const legacy = Object.create(mod.HaBmsBleCard.prototype);
+  legacy._config = {};
+  legacy._hass = { states: { "binary_sensor.bal": { state: "on", attributes: { cells: "1000" } } }, entities: {} };
+  legacy._resolvedEntities = { balancer: "binary_sensor.bal" };
+  assert.strictEqual(legacy._cellBitmask(), "1000", "Підтримка старого атрибута cells");
+  legacy._t = (k) => mod.I18N.uk[k] || k;
+  legacy._tab = "info";
+  assert.doesNotThrow(() => legacy._renderFullView(), "Рендер без нових сенсорів не падає");
+
+  console.log("  ✓ BMS_BLE-HA 3.x entities (probes, MOSFET, problems, limits, balancing) verified");
+}

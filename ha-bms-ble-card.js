@@ -7,7 +7,7 @@
  * https://github.com/kdinya/ha-bms-ble-card
  */
 
-const CARD_VERSION = "1.2.8";
+const CARD_VERSION = "1.2.9";
 
 console.info(
   `%c HA-BMS-BLE-CARD %c v${CARD_VERSION} `,
@@ -109,6 +109,37 @@ const I18N = {
     lbl_power: "Потужність",
     lbl_temperature: "Температура",
     lbl_temp_sensors: "Датчики температури",
+    lbl_temp_probe: "Датчик",
+    temp_kind_cell: "комірки",
+    temp_kind_cell_max: "макс. комірки",
+    temp_kind_cell_min: "мін. комірки",
+    temp_kind_mosfet: "MOSFET",
+    temp_kind_pcb: "плати",
+    temp_kind_heater: "нагрівача",
+    temp_kind_balancer: "балансира",
+    temp_kind_ambient: "навколишня",
+    func_charge_mosfet: "Ключ заряду",
+    func_discharge_mosfet: "Ключ розряду",
+    state_allowed: "Дозволено",
+    state_blocked: "Заблоковано",
+    lbl_problem_severity: "Рівень проблем",
+    severity_ok: "Норма",
+    severity_info: "Інформація",
+    severity_warn: "Попередження",
+    severity_protect: "Спрацював захист",
+    severity_fault: "Несправність",
+    limit_cell_ovp: "Захист комірки: перенапруга",
+    limit_cell_uvp: "Захист комірки: низька напруга",
+    limit_pack_ovp: "Захист батареї: перенапруга",
+    limit_pack_uvp: "Захист батареї: низька напруга",
+    limit_charge_ocp: "Захист: струм заряду",
+    limit_discharge_ocp: "Захист: струм розряду",
+    limit_charge_otp: "Заряд: макс. температура",
+    limit_charge_utp: "Заряд: мін. температура",
+    limit_discharge_otp: "Розряд: макс. температура",
+    limit_discharge_utp: "Розряд: мін. температура",
+    limit_fet_otp: "MOSFET — макс. температура",
+    limit_fet_utp: "MOSFET — мін. температура",
     lbl_problem_code: "Код помилки",
     unit_w: "Вт",
     unit_kw: "кВт",
@@ -283,6 +314,37 @@ editor_tab_general: "Основне",
     lbl_power: "Power",
     lbl_temperature: "Temperature",
     lbl_temp_sensors: "Temperature Sensors",
+    lbl_temp_probe: "Sensor",
+    temp_kind_cell: "cell",
+    temp_kind_cell_max: "cell max",
+    temp_kind_cell_min: "cell min",
+    temp_kind_mosfet: "MOSFET",
+    temp_kind_pcb: "board",
+    temp_kind_heater: "heater",
+    temp_kind_balancer: "balancer",
+    temp_kind_ambient: "ambient",
+    func_charge_mosfet: "Charge MOSFET",
+    func_discharge_mosfet: "Discharge MOSFET",
+    state_allowed: "Allowed",
+    state_blocked: "Blocked",
+    lbl_problem_severity: "Problem severity",
+    severity_ok: "OK",
+    severity_info: "Info",
+    severity_warn: "Warning",
+    severity_protect: "Protection tripped",
+    severity_fault: "Fault",
+    limit_cell_ovp: "Cell overvoltage limit",
+    limit_cell_uvp: "Cell undervoltage limit",
+    limit_pack_ovp: "Pack overvoltage limit",
+    limit_pack_uvp: "Pack undervoltage limit",
+    limit_charge_ocp: "Charge overcurrent limit",
+    limit_discharge_ocp: "Discharge overcurrent limit",
+    limit_charge_otp: "Charge overtemperature limit",
+    limit_charge_utp: "Charge undertemperature limit",
+    limit_discharge_otp: "Discharge overtemperature limit",
+    limit_discharge_utp: "Discharge undertemperature limit",
+    limit_fet_otp: "MOSFET overtemperature limit",
+    limit_fet_utp: "MOSFET undertemperature limit",
     lbl_problem_code: "Problem Code",
     unit_w: "W",
     unit_kw: "kW",
@@ -602,6 +664,8 @@ const TI_TO_MDI = {
   "ti-bluetooth": "mdi:bluetooth",
   "ti-bolt": "mdi:lightning-bolt",
   "ti-bolt-off": "mdi:flash-off",
+  "ti-battery-arrow-up": "mdi:battery-arrow-up",
+  "ti-battery-arrow-down": "mdi:battery-arrow-down",
   "ti-chart-donut-3": "mdi:chart-donut",
   "ti-clock-hour-4": "mdi:clock-outline",
   "ti-flame": "mdi:fire",
@@ -1111,6 +1175,10 @@ const BMS_BLE_KEY_MAP = {
   current: "current",
   balancer: "balancer",
   heater: "heater",
+  charge_mosfet: "charge_mosfet",
+  discharge_mosfet: "discharge_mosfet",
+  problem_severity: "problem_severity",
+  problem_description: "problem_description",
   // Ці ключі НЕ мають translation_key в самій інтеграції (тому через
   // полегшений hass.entities не підберуться), але мають unique_id —
   // придатні лише для підбору через повний реєстр:
@@ -1120,7 +1188,67 @@ const BMS_BLE_KEY_MAP = {
   battery_charging: "charging",
   problem: "problem",
   cycle_capacity: "cycle_capacity",
+  temperature: "temperature",
 };
+
+const BMS_LIMIT_KEYS = [
+  "cell_ovp", "cell_uvp", "pack_ovp", "pack_uvp",
+  "charge_ocp", "discharge_ocp",
+  "charge_otp", "charge_utp", "discharge_otp", "discharge_utp",
+  "fet_otp", "fet_utp",
+];
+
+const TEMP_PROBE_KINDS = ["generic", "cell", "cell_max", "cell_min", "mosfet", "pcb", "heater", "balancer", "ambient"];
+
+/** Окремий датчик температури BMS_BLE-HA 3.x (`temperature_<kind>`,
+ *  entity_id на кшталт `sensor.x_sensor_1_generic_temperature`). Такі
+ *  сутності мають той самий device_class, що й загальна температура,
+ *  тому їх не можна брати як основну температуру батареї. */
+function isTemperatureProbe(e) {
+  if (!e || e.domain !== "sensor") return false;
+  const tk = e.translationKey ? String(e.translationKey) : "";
+  if (tk.startsWith("temperature_")) return true;
+  return /(^|_)sensor_\d+_[a-z_]*temperature$/.test(e.objectId || "") || /(^|_)probe(_|$)/.test(e.objectId || "");
+}
+
+function temperatureProbeKind(e) {
+  const tk = e.translationKey ? String(e.translationKey) : "";
+  let kind = tk.startsWith("temperature_") ? tk.slice("temperature_".length) : "";
+  if (!kind) {
+    const m = (e.objectId || "").match(/sensor_\d+_([a-z_]+)_temperature$/);
+    kind = m ? m[1] : "generic";
+  }
+  return TEMP_PROBE_KINDS.includes(kind) ? kind : "generic";
+}
+
+/** Окремі датчики температури пристрою, відсортовані за номером. */
+function deviceTemperatureProbes(hass, deviceId) {
+  if (!hass || !deviceId) return [];
+  return deviceEntitiesInfo(hass, deviceId)
+    .filter(isTemperatureProbe)
+    .map((e) => {
+      const m = (e.objectId || "").match(/sensor_(\d+)_/) || String(e.friendlyName || "").match(/#\s*(\d+)/);
+      return { entityId: e.entityId, index: m ? Number(m[1]) : undefined, kind: temperatureProbeKind(e) };
+    })
+    .sort((a, b) => (a.index ?? 999) - (b.index ?? 999) || a.entityId.localeCompare(b.entityId));
+}
+
+/** Сенсори порогів захисту BMS (`limit_*`), у порядку BMS_LIMIT_KEYS. */
+function deviceLimitEntities(hass, deviceId) {
+  if (!hass || !deviceId) return [];
+  const found = {};
+  for (const e of deviceEntitiesInfo(hass, deviceId)) {
+    if (e.domain !== "sensor") continue;
+    const tk = e.translationKey ? String(e.translationKey) : "";
+    let key = tk.startsWith("limit_") ? tk.slice(6) : "";
+    if (!key) {
+      const m = (e.objectId || "").match(/(?:^|_)limit_([a-z_]+)$/);
+      key = m ? m[1] : "";
+    }
+    if (BMS_LIMIT_KEYS.includes(key) && !found[key]) found[key] = e.entityId;
+  }
+  return BMS_LIMIT_KEYS.filter((k) => found[k]).map((k) => ({ key: k, entityId: found[k] }));
+}
 
 /**
  * Розбирає результат `hass.callWS({ type: "config/entity_registry/list" })`
@@ -1225,7 +1353,8 @@ function autoDiscoverEntities(hass, deviceId) {
 
   for (const rule of DEVICE_CLASS_RULES) {
     const match = list.find(
-      (e) => !used.has(e.entityId) && e.domain === rule.domain && e.deviceClass === rule.deviceClass
+      (e) => !used.has(e.entityId) && e.domain === rule.domain && e.deviceClass === rule.deviceClass &&
+        !(rule.key === "temperature" && isTemperatureProbe(e))
     );
     if (match) {
       result[rule.key] = match.entityId;
@@ -1637,6 +1766,10 @@ const ENTITY_FIELD_GROUPS = [
       ["balancer", "Балансир", "binary_sensor"],
       ["heater", "Нагрівач", "binary_sensor"],
       ["problem", "Проблема", "binary_sensor"],
+      ["problem_severity", "Problem severity", "sensor"],
+      ["problem_description", "Problem description", "sensor"],
+      ["charge_mosfet", "Charge MOSFET", "binary_sensor"],
+      ["discharge_mosfet", "Discharge MOSFET", "binary_sensor"],
       ["link_quality", "Link quality", "sensor"],
       ["rssi", "RSSI", "sensor"],
       ["charge_cycles", "Цикли заряду", "sensor"],
@@ -3028,8 +3161,7 @@ class HaBmsBleCard extends HTMLElement {
       const eta = this._etaInfo();
       const showEta = status.color === "success" || status.color === "warning";
       const etaLabelText = flowState === "charging" ? t("eta_to_full_charge") : (flowState === "discharging" ? t("eta_to_discharge") : "");
-      const pDesc = decodeProblemCode(status.problemCode, t);
-      const probPart = status.color === "danger" && status.problemCode ? `${t("lbl_problem_code")}: ${escapeHtml(String(status.problemCode))}${pDesc && pDesc !== String(status.problemCode) ? ` (${escapeHtml(pDesc)})` : ""}` : "";
+      const probPart = status.color === "danger" ? this._problemText(t) : "";
       const etaPart = showEta ? `${etaLabelText}${eta.seconds !== undefined ? ": ~" + secondsToHuman(eta.seconds) : ""}` : "";
       const balancingOn = this._balancingActive();
       const st = this._cellsStats();
@@ -3482,7 +3614,42 @@ class HaBmsBleCard extends HTMLElement {
    * з атрибута.
    */
   _cellBitmask() {
-    return attrOf(this._hass, this._e("balancer"), "cells");
+    return attrOf(this._hass, this._e("balancer"), "balancing_cells") ??
+           attrOf(this._hass, this._e("balancer"), "cells");
+  }
+
+  _deviceExtras() {
+    const hass = this._hass;
+    const deviceId = this._resolvedDeviceId();
+    const src = hass && hass.entities;
+    const c = this._deviceExtrasCache;
+    if (c && c.src === src && c.deviceId === deviceId) return c;
+    this._deviceExtrasCache = {
+      src,
+      deviceId,
+      probes: deviceTemperatureProbes(hass, deviceId),
+      limits: deviceLimitEntities(hass, deviceId),
+    };
+    return this._deviceExtrasCache;
+  }
+
+  /** Текст проблем від BMS: список з `problem_description` (BMS_BLE-HA 3.x),
+   *  інакше розшифрування `problem_code`. Повертає екранований рядок. */
+  _problemText(t) {
+    const descId = this._e("problem_description");
+    const list = attrOf(this._hass, descId, "problems");
+    if (Array.isArray(list) && list.length) {
+      const texts = list.map((p) => (p && p.text ? String(p.text) : "")).filter(Boolean);
+      if (texts.length) return escapeHtml(Array.from(new Set(texts)).join("; "));
+    }
+    const state = stateOf(this._hass, descId);
+    if (state !== undefined && state !== null && !["ok", "unknown", "unavailable", ""].includes(String(state).toLowerCase())) {
+      return escapeHtml(String(state));
+    }
+    const code = attrOf(this._hass, this._e("problem"), "problem_code");
+    if (!code) return "";
+    const desc = decodeProblemCode(code, t);
+    return `${t("lbl_problem_code")}: ${escapeHtml(String(code))}${desc && desc !== String(code) ? ` (${escapeHtml(desc)})` : ""}`;
   }
 
   _etaInfo() {
@@ -3957,12 +4124,15 @@ class HaBmsBleCard extends HTMLElement {
     if (bal !== undefined) funcGrid += func("ti-topology-star-3", t("func_balancer"), on(bal) ? t("state_active") : t("state_disabled"), on(bal) ? G : M, this._e("balancer"));
     if (heat !== undefined) funcGrid += func("ti-flame", t("func_heater"), on(heat) ? t("state_enabled") : t("state_disabled"), on(heat) ? A : M, this._e("heater"));
     if (prob !== undefined) {
-      const pCode = attrOf(this._hass, this._e("problem"), "problem_code");
-      const pDesc = decodeProblemCode(pCode, t);
-      const codeDetail = pCode ? (pDesc && pDesc !== String(pCode) ? `${pCode}: ${pDesc}` : pCode) : "";
-      const probText = on(prob) ? (codeDetail ? `${t("state_yes")} (${codeDetail})` : t("state_yes")) : t("state_no");
+      const detail = on(prob) ? this._problemText(t) : "";
+      const probText = on(prob) ? (detail ? `${t("state_yes")} (${detail})` : t("state_yes")) : t("state_no");
       funcGrid += func("ti-alert-triangle", t("func_problem"), probText, on(prob) ? R : G, this._e("problem"));
     }
+    const chgFet = stateOf(this._hass, this._e("charge_mosfet"));
+    const dsgFet = stateOf(this._hass, this._e("discharge_mosfet"));
+    const fetVal = (s) => (on(s) ? t("state_allowed") : t("state_blocked"));
+    if (chgFet === "on" || chgFet === "off") funcGrid += func("ti-battery-arrow-up", t("func_charge_mosfet"), fetVal(chgFet), on(chgFet) ? G : R, this._e("charge_mosfet"));
+    if (dsgFet === "on" || dsgFet === "off") funcGrid += func("ti-battery-arrow-down", t("func_discharge_mosfet"), fetVal(dsgFet), on(dsgFet) ? G : R, this._e("discharge_mosfet"));
     const modeLabel = status.color === "success" ? t("mode_charge") : status.color === "warning" ? t("mode_discharge") : statusLabelText(status, t);
     const modeTone = status.color === "success" ? G : status.color === "warning" ? A : M;
     funcGrid += func(status.icon || "ti-bolt", t("func_mode"), modeLabel, modeTone);
@@ -3972,6 +4142,8 @@ class HaBmsBleCard extends HTMLElement {
     if (bal !== undefined) chipsHtml += chip("ti-topology-star-3", t("func_balancer"), on(bal) ? t("state_active") : t("state_disabled"), on(bal) ? G : M, this._e("balancer"));
     if (heat !== undefined) chipsHtml += chip("ti-flame", t("func_heater"), on(heat) ? t("state_enabled") : t("state_disabled"), on(heat) ? A : M, this._e("heater"));
     if (prob !== undefined) chipsHtml += chip("ti-alert-triangle", t("func_problem"), on(prob) ? t("state_yes") : t("state_no"), on(prob) ? R : G, this._e("problem"));
+    if (chgFet === "on" || chgFet === "off") chipsHtml += chip("ti-battery-arrow-up", t("func_charge_mosfet"), fetVal(chgFet), on(chgFet) ? G : R, this._e("charge_mosfet"));
+    if (dsgFet === "on" || dsgFet === "off") chipsHtml += chip("ti-battery-arrow-down", t("func_discharge_mosfet"), fetVal(dsgFet), on(dsgFet) ? G : R, this._e("discharge_mosfet"));
 
     const metric = (key, icon, label, value, tone, entityId) => `
       <div class="metric-card" data-metric-key="${key}"${moreInfoAttr(entityId)}>
@@ -4056,8 +4228,7 @@ class HaBmsBleCard extends HTMLElement {
             <div class="discharge-text">
               <div class="l1">${statusLabelText(status, t)}</div>
               ${(() => {
-                const pDesc = decodeProblemCode(status.problemCode, t);
-                const probPart = status.color === "danger" && status.problemCode ? `${t("lbl_problem_code")}: ${escapeHtml(String(status.problemCode))}${pDesc && pDesc !== String(status.problemCode) ? ` (${escapeHtml(pDesc)})` : ""}` : "";
+                const probPart = status.color === "danger" ? this._problemText(t) : "";
                 const etaPart = showEta ? `${etaLabelText}${eta.seconds !== undefined ? ": ~" + secondsToHuman(eta.seconds) : ""}` : "";
                 const balPart = balancingOn ? `${haIcon("ti-topology-star-3", 12)} ${t("balancing")}${st ? ` (${st.cells.map((v) => (Number.isFinite(v) ? v.toFixed(3) : "—")).join(", ")} ${t("unit_v")}, Δ${st.delta.toFixed(3)} ${t("unit_v")})` : ""}` : "";
                 const line2 = [probPart, etaPart, balPart].filter(Boolean).join(" · ");
@@ -4104,14 +4275,23 @@ class HaBmsBleCard extends HTMLElement {
               addRow(t("lbl_current"), Number.isFinite(Number(current)) ? `${fmt(current, 1)} ${t("unit_a")}` : undefined, this._e("current"));
               addRow(t("lbl_power"), Number.isFinite(Number(power)) ? `${fmt(power, 0)} W` : undefined, this._e("power"));
               addRow(t("lbl_temperature"), Number.isFinite(Number(temp)) ? `${fmt(temp, 1)} °C` : undefined, this._e("temperature"));
-              const tempSensors = attrOf(this._hass, this._e("temperature"), "temperature_sensors");
-              if (Array.isArray(tempSensors) && tempSensors.length > 1) {
-                const sensorsStr = tempSensors
-                  .map((v, i) => formatTempSensor(v, i, t))
-                  .filter(Boolean)
-                  .join(" · ");
-                if (sensorsStr) {
-                  addRow(t("lbl_temp_sensors"), sensorsStr, this._e("temperature"));
+              const extras = this._deviceExtras();
+              if (extras.probes.length) {
+                extras.probes.forEach((pr, i) => {
+                  const v = Number(stateOf(this._hass, pr.entityId));
+                  const kindLbl = pr.kind !== "generic" ? ` · ${t(`temp_kind_${pr.kind}`)}` : "";
+                  addRow(`${t("lbl_temp_probe")} ${pr.index ?? i + 1}${kindLbl}`, Number.isFinite(v) ? `${fmt(v, 1)} °C` : undefined, pr.entityId);
+                });
+              } else {
+                const tempSensors = attrOf(this._hass, this._e("temperature"), "temperature_sensors");
+                if (Array.isArray(tempSensors) && tempSensors.length > 1) {
+                  const sensorsStr = tempSensors
+                    .map((v, i) => formatTempSensor(v, i, t))
+                    .filter(Boolean)
+                    .join(" · ");
+                  if (sensorsStr) {
+                    addRow(t("lbl_temp_sensors"), sensorsStr, this._e("temperature"));
+                  }
                 }
               }
               addRow(t("lbl_soc"), Number.isFinite(soc) ? `${fmt(soc, 0)}%` : undefined, this._e("soc"));
@@ -4128,6 +4308,14 @@ class HaBmsBleCard extends HTMLElement {
               addRow(t("lbl_rssi"), rssi !== undefined ? `${fmt(rssi, 0)} dBm` : undefined, this._e("rssi"));
               if (st) {
                 addRow(t("lbl_cell_count"), String(st.cells.length));
+              }
+              const sev = stateOf(this._hass, this._e("problem_severity"));
+              const sevKey = sev ? String(sev).toLowerCase() : "";
+              if (["ok", "info", "warn", "protect", "fault"].includes(sevKey)) addRow(t("lbl_problem_severity"), t(`severity_${sevKey}`), this._e("problem_severity"));
+              for (const lim of this._deviceExtras().limits) {
+                const lv = Number(stateOf(this._hass, lim.entityId));
+                const unit = attrOf(this._hass, lim.entityId, "unit_of_measurement") || "";
+                addRow(t(`limit_${lim.key}`), Number.isFinite(lv) ? `${fmt(lv, unit === "V" && Math.abs(lv) < 10 ? 3 : 1)}${unit ? ` ${escapeHtml(String(unit))}` : ""}` : undefined, lim.entityId);
               }
               addRow(t("lbl_cell_bitmask"), cellBitmask !== undefined && cellBitmask !== null && cellBitmask !== "" ? String(cellBitmask) : undefined, this._e("balancer"));
 
@@ -5893,6 +6081,9 @@ if (typeof module !== "undefined" && module.exports) {
     HaBmsBleCard,
     HaBmsBleCardEditor,
     ENTITY_FIELD_GROUPS,
+    isTemperatureProbe,
+    deviceTemperatureProbes,
+    deviceLimitEntities,
     discoverFromFullRegistry,
     I18N,
     jarBatterySvg,
