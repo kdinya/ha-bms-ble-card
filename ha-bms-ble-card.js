@@ -35,6 +35,7 @@ const I18N = {
     editor_sec_metrics: "Ключові показники",
     editor_sec_chips: "Стан системи",
     editor_sec_reduced_motion: "Спрощені анімації",
+    editor_no_heater: "Батарея без нагрівача (не показувати статус нагрівача)",
     editor_title_clock_interval: "Інтервал оновлення таймера BMS",
     editor_desc_clock_interval: "Частота оновлення лічильника останнього звʼязку (секунди)",
     editor_auto_from_device: "Назва (порожньо = автоматично з пристрою)",
@@ -103,6 +104,7 @@ const I18N = {
     stats_period_sum: "За обраний період",
     stats_lifetime_total: "За весь час",
     stats_duration_30d: "Останні 30 днів",
+    stats_history_partial: "Історія струму є лише з {date} — час пораховано з цієї дати.",
     stats_charge_unavailable: "Статистика заряду поки не налаштована. Відредагуйте картку (значок олівця/меню → \"Редагувати\") і натисніть кнопку майстра \"Створити сенсори заряду/розряду\" — вона створить потрібні helper-сенсори автоматично.",
     lbl_voltage: "Напруга",
     lbl_current: "Струм",
@@ -233,8 +235,6 @@ editor_tab_general: "Основне",
     editor_group_status: "Статус і діагностика BMS",
     editor_group_capacity: "Використана ємність — розряд (можна заповнити майстром нижче)",
     editor_group_charge: "Отримано ємності — заряд (можна заповнити майстром нижче)",
-    editor_group_discharge_time: "Час розряду (можна заповнити майстром нижче)",
-    editor_group_charge_time: "Час заряду (можна заповнити майстром нижче)",
     editor_field_voltage: "Напруга",
     editor_field_current: "Струм",
     editor_field_power: "Потужність",
@@ -287,11 +287,8 @@ editor_tab_general: "Основне",
     wizard_title_charge: "{name} — заряд ({unit}, без розряду)",
     wizard_title_charge_total: "{name} — накопичена ємність заряду",
     wizard_title_received: "{name} — отримано заряду ({period})",
-    wizard_title_discharge_time: "{name} — час розряду ({period})",
-    wizard_title_charge_time: "{name} — час заряду ({period})",
     wizard_step_creating: "Створюю \"{title}\"…",
     wizard_step_exists: "↺ вже є — {entity}",
-    wizard_time_skipped: "⏱ Час розряду і заряду пропущено (не вказано сенсор \"Заряджається\")",
     wizard_err_unexpected_step: "{kind} — неочікуваний крок \"{step}\"",
     wizard_err_no_entity: "{kind} створено, але entity_id не зʼявився в реєстрі",
     btn_close: "Закрити",
@@ -308,6 +305,7 @@ editor_tab_general: "Основне",
     editor_sec_metrics: "Key Metrics",
     editor_sec_chips: "System State",
     editor_sec_reduced_motion: "Reduced motion",
+    editor_no_heater: "Battery has no heater (hide heater status)",
     editor_title_clock_interval: "BMS timer update interval",
     editor_desc_clock_interval: "Freshness counter refresh frequency (seconds)",
     editor_auto_from_device: "Name (empty = auto from device)",
@@ -376,6 +374,7 @@ editor_tab_general: "Основне",
     stats_period_sum: "For the selected period",
     stats_lifetime_total: "All-time total",
     stats_duration_30d: "Last 30 days",
+    stats_history_partial: "Current history is only available from {date} — time is counted from that date.",
     stats_charge_unavailable: "Charge statistics aren't set up yet. Edit the card (pencil icon/menu → \"Edit\") and click the \"Create charge/discharge sensors\" wizard button — it will create the needed helper sensors automatically.",
     lbl_voltage: "Voltage",
     lbl_current: "Current",
@@ -503,8 +502,6 @@ editor_tab_general: "General",
     editor_group_status: "BMS status and diagnostics",
     editor_group_capacity: "Used capacity — discharge (can be filled by the wizard below)",
     editor_group_charge: "Received capacity — charge (can be filled by the wizard below)",
-    editor_group_discharge_time: "Discharge time (can be filled by the wizard below)",
-    editor_group_charge_time: "Charge time (can be filled by the wizard below)",
     editor_field_voltage: "Voltage",
     editor_field_current: "Current",
     editor_field_power: "Power",
@@ -557,11 +554,8 @@ editor_tab_general: "General",
     wizard_title_charge: "{name} — charge ({unit}, no discharge)",
     wizard_title_charge_total: "{name} — accumulated charge capacity",
     wizard_title_received: "{name} — charge received ({period})",
-    wizard_title_discharge_time: "{name} — discharge time ({period})",
-    wizard_title_charge_time: "{name} — charge time ({period})",
     wizard_step_creating: "Creating \"{title}\"…",
     wizard_step_exists: "↺ already exists — {entity}",
-    wizard_time_skipped: "⏱ Discharge and charge time skipped (no \"Charging\" sensor set)",
     wizard_err_unexpected_step: "{kind} — unexpected step \"{step}\"",
     wizard_err_no_entity: "{kind} was created, but its entity_id did not appear in the registry",
     btn_close: "Close",
@@ -934,6 +928,11 @@ async function fetchLoadChargeSeconds(hass, currentEntityId, start, end) {
     const stateOfRow = (r) => Number(r.s !== undefined ? r.s : r.state);
     const timeOfRow = (r) => (typeof r.lu === "number" ? r.lu * 1000 : new Date(r.last_changed || r.last_updated).getTime());
     let dischargeMs = 0, chargeMs = 0;
+    // Recorder зберігає сиру історію обмежений час (типово 10 днів):
+    // якщо перший запис пізніший за початок періоду — період покрито
+    // лише частково, і картка має про це чесно сказати.
+    const firstMs = timeOfRow(rows[0]);
+    const coveredFromMs = Number.isFinite(firstMs) && firstMs - startMs > 60 * 1000 ? firstMs : undefined;
     for (let i = 0; i < rows.length; i++) {
       const t0 = timeOfRow(rows[i]);
       if (!Number.isFinite(t0)) continue;
@@ -948,10 +947,25 @@ async function fetchLoadChargeSeconds(hass, currentEntityId, start, end) {
       else if (v > CURRENT_IDLE_EPS_A) chargeMs += dur;
       // |v| <= EPS — простій, свідомо нікуди не додаємо
     }
-    return { dischargeSeconds: dischargeMs / 1000, chargeSeconds: chargeMs / 1000 };
+    return { dischargeSeconds: dischargeMs / 1000, chargeSeconds: chargeMs / 1000, coveredFromMs };
   } catch (e) {
     return undefined;
   }
+}
+
+/**
+ * Стан сенсора тривалості → секунди з урахуванням одиниці виміру.
+ * HA віддає state у відображуваній одиниці (BMS_BLE runtime нативно в
+ * секундах, але користувач/HA може показувати його в годинах чи хвилинах),
+ * тож сире число не можна вважати секундами.
+ */
+function durationStateSeconds(hass, entityId) {
+  const raw = stateOf(hass, entityId);
+  const v = Number(raw);
+  if (raw === undefined || raw === null || raw === "" || !Number.isFinite(v)) return undefined;
+  const unit = String(attrOf(hass, entityId, "unit_of_measurement") || "s").trim().toLowerCase();
+  const mult = { s: 1, sec: 1, ms: 0.001, min: 60, h: 3600, d: 86400 }[unit];
+  return mult === undefined ? v : v * mult;
 }
 
 /**
@@ -1540,21 +1554,18 @@ function autoDiscoverEntities(hass, deviceId) {
 
 /* ----------------------------------------------------------------------
  * Setup Wizard — matches HA 2024–2026 config-flow field schemas exactly.
- * history_stats is multi-step (user → state → options).
  * integration: omit unit_prefix (optional; "none" is invalid).
  * utility_meter: cycle, delta_values, periodically_resetting required.
  * -------------------------------------------------------------------- */
+const INTEGRAL_METHOD = "left";
+const INTEGRAL_MAX_SUB_INTERVAL = { hours: 0, minutes: 1, seconds: 0 };
+
 const CAPACITY_CYCLES = [
   { key: "capacity_daily", labelKey: "stats_today", cycle: "daily" },
   { key: "capacity_weekly", labelKey: "stats_week", cycle: "weekly" },
   { key: "capacity_monthly", labelKey: "stats_month", cycle: "monthly" },
 ];
 
-const DISCHARGE_CYCLES = [
-  { key: "discharge_time_daily", labelKey: "stats_today", days: 1 },
-  { key: "discharge_time_weekly", labelKey: "stats_week", days: 7 },
-  { key: "discharge_time_monthly", labelKey: "stats_month", days: 30 },
-];
 
 const CHARGE_CYCLES = [
   { key: "charge_daily", labelKey: "stats_today", cycle: "daily" },
@@ -1562,11 +1573,6 @@ const CHARGE_CYCLES = [
   { key: "charge_monthly", labelKey: "stats_month", cycle: "monthly" },
 ];
 
-const CHARGE_TIME_CYCLES = [
-  { key: "charge_time_daily", labelKey: "stats_today", days: 1 },
-  { key: "charge_time_weekly", labelKey: "stats_week", days: 7 },
-  { key: "charge_time_monthly", labelKey: "stats_month", days: 30 },
-];
 
 
 class SetupWizard {
@@ -1721,21 +1727,56 @@ class SetupWizard {
     return { entityId, created: true };
   }
 
+  /** Старі версії майстра створювали інтеграл із trapezoidal і без
+   *  max_sub_interval — виправляємо налаштування вже наявного helper
+   *  (best effort: якщо options flow недоступний, лишаємо як є). */
+  async _repairIntegralOptions(entryId) {
+    let flow;
+    try {
+      flow = await this.hass.callApi("POST", "config/config_entries/options/flow", { handler: entryId });
+      const fields = (flow && flow.data_schema) || [];
+      const suggested = (name) => {
+        const f = fields.find((x) => x.name === name);
+        return f && f.description ? f.description.suggested_value : undefined;
+      };
+      const input = {
+        source: suggested("source"),
+        method: INTEGRAL_METHOD,
+        max_sub_interval: INTEGRAL_MAX_SUB_INTERVAL,
+      };
+      const round = suggested("round");
+      if (round !== undefined) input.round = round;
+      if (!input.source) throw new Error("no source");
+      await this.hass.callApi("POST", `config/config_entries/options/flow/${flow.flow_id}`, input);
+    } catch (e) {
+      if (flow && flow.flow_id) {
+        try { await this.hass.callApi("DELETE", `config/config_entries/options/flow/${flow.flow_id}`); } catch (_) { /* ignore */ }
+      }
+    }
+  }
+
   async ensureIntegral(sourceEntity, titles, unitTime = "h") {
     const existing = await this._existingEntry(titles);
     const title = Array.isArray(titles) ? titles[0] : titles;
     if (existing) {
       const entityId = await this._entityForEntry(existing.entry_id);
-      if (entityId) return { entityId, created: false };
+      if (entityId) {
+        await this._repairIntegralOptions(existing.entry_id);
+        return { entityId, created: false };
+      }
     }
     const flow = await this._initFlow("integration");
     // HA schema: name, source, method, round, unit_time; unit_prefix is optional — do NOT send "none"
     const result = await this._submitStep(flow.flow_id, {
       name: title,
       source: sourceEntity,
-      method: "trapezoidal",
+      // "left" + max_sub_interval: BMS оновлює струм нерегулярно (BLE),
+      // а trapezoidal після довгої паузи "розтягує" старе значення на
+      // всю паузу — звідси хибні стрибки на десятки-сотні Ah.
+      method: INTEGRAL_METHOD,
       round: 2,
       unit_time: unitTime,
+      max_sub_interval: INTEGRAL_MAX_SUB_INTERVAL,
     });
     if (result.type !== "create_entry") {
       await this._abortFlow(flow.flow_id);
@@ -1777,53 +1818,6 @@ class SetupWizard {
     const entryId = result.result && (result.result.entry_id || result.result);
     const entityId = await this._entityForEntry(entryId);
     if (!entityId) throw new Error(this._tr("wizard_err_no_entity", { kind: "utility_meter" }));
-    return { entityId, created: true };
-  }
-
-  /**
-   * history_stats config flow is multi-step:
-   *   user  → {name, entity_id, type}
-   *   state → {state: ["off"]}
-   *   options → {duration: {days, hours, minutes, seconds}}
-   */
-  async ensureHistoryStats(sourceEntity, titles, states, days) {
-    const existing = await this._existingEntry(titles);
-    const title = Array.isArray(titles) ? titles[0] : titles;
-    if (existing) {
-      const entityId = await this._entityForEntry(existing.entry_id);
-      if (entityId) return { entityId, created: false };
-    }
-    const flow = await this._initFlow("history_stats");
-    let step = flow;
-    // Step 1: setup
-    step = await this._submitStep(step.flow_id, {
-      name: title,
-      entity_id: sourceEntity,
-      type: "time",
-    });
-    if (step.type === "form" && step.step_id === "state") {
-      step = await this._submitStep(step.flow_id, { state: states });
-    }
-    // HA requires EXACTLY two of {start, end, duration} → duration + end
-    const period = {
-      duration: { days: Number(days) || 1, hours: 0, minutes: 0, seconds: 0 },
-      end: "{{ now() }}",
-    };
-    if (step.type === "form") {
-      step = await this._submitStep(step.flow_id, period);
-    }
-    if (step.type !== "create_entry" && step.type === "form") {
-      step = await this._submitStep(step.flow_id, period);
-    }
-    if (step.type !== "create_entry") {
-      await this._abortFlow(flow.flow_id);
-      throw new Error(
-        "history_stats: " + (step.errors ? JSON.stringify(step.errors) : step.type + " step=" + step.step_id)
-      );
-    }
-    const entryId = step.result && (step.result.entry_id || step.result);
-    const entityId = await this._entityForEntry(entryId);
-    if (!entityId) throw new Error(this._tr("wizard_err_no_entity", { kind: "history_stats" }));
     return { entityId, created: true };
   }
 
@@ -1882,33 +1876,10 @@ class SetupWizard {
       entities[key] = meter.entityId;
     }
 
-    if (chargingEntity) {
-      for (const { key, labelKey, days } of DISCHARGE_CYCLES) {
-        const title = this._titles("wizard_title_discharge_time", { name: batteryName, periodKey: labelKey });
-        report(this._tr("wizard_step_creating", { title: title[0] }));
-        try {
-          const hs = await this.ensureHistoryStats(chargingEntity, title, ["off"], days);
-          report(hs.created ? `✓ ${hs.entityId}` : this._tr("wizard_step_exists", { entity: hs.entityId }));
-          entities[key] = hs.entityId;
-        } catch (err) {
-          report(`⚠ ${title[0]} — ${err.message || err}`);
-        }
-      }
-      for (const { key, labelKey, days } of CHARGE_TIME_CYCLES) {
-        const title = this._titles("wizard_title_charge_time", { name: batteryName, periodKey: labelKey });
-        report(this._tr("wizard_step_creating", { title: title[0] }));
-        try {
-          const hs = await this.ensureHistoryStats(chargingEntity, title, ["on"], days);
-          report(hs.created ? `✓ ${hs.entityId}` : this._tr("wizard_step_exists", { entity: hs.entityId }));
-          entities[key] = hs.entityId;
-        } catch (err) {
-          report(`⚠ ${title[0]} — ${err.message || err}`);
-        }
-      }
-    } else {
-      report(this._tr("wizard_time_skipped"));
-    }
-
+    // Час розряду/заряду майстер більше НЕ створює як history_stats:
+    // "заряджається = off" рахує й простій (напр. 24 год "розряду" за
+    // добу, коли батарея лише стояла). Вкладка "Статистика" рахує час
+    // напряму зі знаку струму, без простою, тож ці helpers не потрібні.
     return { entities, log };
   }
 }
@@ -1968,22 +1939,6 @@ const ENTITY_FIELD_GROUPS = [
       ["charge_weekly", "stats_week", "sensor"],
       ["charge_monthly", "stats_month", "sensor"],
       ["charge_total", "stats_total", "sensor"],
-    ],
-  },
-  {
-    titleKey: "editor_group_discharge_time",
-    fields: [
-      ["discharge_time_daily", "stats_today", "sensor"],
-      ["discharge_time_weekly", "stats_week", "sensor"],
-      ["discharge_time_monthly", "stats_month", "sensor"],
-    ],
-  },
-  {
-    titleKey: "editor_group_charge_time",
-    fields: [
-      ["charge_time_daily", "stats_today", "sensor"],
-      ["charge_time_weekly", "stats_week", "sensor"],
-      ["charge_time_monthly", "stats_month", "sensor"],
     ],
   },
 ];
@@ -2159,10 +2114,7 @@ class HaBmsBleCardEditor extends HTMLElement {
     const e = this._effectiveEntities();
     const capacityDone = !!(e.capacity_daily && e.capacity_weekly && e.capacity_monthly && e.capacity_total);
     const chargeDone = !!(e.charge_daily && e.charge_weekly && e.charge_monthly && e.charge_total);
-    if (!e.charging) return capacityDone && chargeDone;
-    const dischargeDone = !!(e.discharge_time_daily && e.discharge_time_weekly && e.discharge_time_monthly);
-    const chargeTimeDone = !!(e.charge_time_daily && e.charge_time_weekly && e.charge_time_monthly);
-    return capacityDone && chargeDone && dischargeDone && chargeTimeDone;
+    return capacityDone && chargeDone;
   }
 
   async _runWizard() {
@@ -2651,6 +2603,11 @@ class HaBmsBleCardEditor extends HTMLElement {
               <input type="checkbox" class="bms-switch" id="bms-editor-reduced-motion" ${c.reduced_motion ? "checked" : ""}>
               <span class="switch-ui"></span>
             </label>
+            <label class="settings-toggle-row">
+              <span class="toggle-title">${this._t("editor_no_heater")}</span>
+              <input type="checkbox" class="bms-switch" id="bms-editor-no-heater" ${c.has_heater === false ? "checked" : ""}>
+              <span class="switch-ui"></span>
+            </label>
           </div>
         </div>
         <div style="border-top:1px solid var(--divider-color,rgba(255,255,255,0.08)); padding-top:12px;">
@@ -2824,6 +2781,19 @@ class HaBmsBleCardEditor extends HTMLElement {
         const val = e.target.checked;
         try { window.localStorage.setItem(REDUCED_MOTION_STORAGE_KEY, val ? "1" : "0"); } catch (err) {}
         this._update("reduced_motion", val);
+      });
+    }
+    const noHeaterEl = this.querySelector("#bms-editor-no-heater");
+    if (noHeaterEl) {
+      noHeaterEl.addEventListener("change", (e) => {
+        if (e.target.checked) {
+          this._update("has_heater", false);
+        } else {
+          const { has_heater, ...rest } = this._config || {};
+          this._config = rest;
+          this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config } }));
+          this._render();
+        }
       });
     }
     const clockIntEl = this.querySelector("#bms-editor-clock-interval");
@@ -3593,6 +3563,13 @@ class HaBmsBleCard extends HTMLElement {
   _effectiveEntities() {
     if (this._resolvedEntities) return this._resolvedEntities;
     this._resolvedEntities = { ...this._autoEntities(), ...((this._config && this._config.entities) || {}) };
+    // Деякі BMS (напр. Redodo/LiTime з BMS H19x) повідомляють "нагрівач
+    // увімкнено" навіть у моделях без нагрівача (BMS_BLE-HA issue #908).
+    // has_heater: false (або entities.heater: none) повністю ховає його.
+    const heaterCfg = this._resolvedEntities.heater;
+    if ((this._config && this._config.has_heater === false) || heaterCfg === "none" || heaterCfg === "") {
+      delete this._resolvedEntities.heater;
+    }
     return this._resolvedEntities;
   }
 
@@ -3826,7 +3803,7 @@ class HaBmsBleCard extends HTMLElement {
 
   _etaInfo() {
     const status = this._statusInfo();
-    const runtimeNum = Number(stateOf(this._hass, this._e("runtime")));
+    const runtimeNum = durationStateSeconds(this._hass, this._e("runtime"));
     const soc = normalizeSoc(stateOf(this._hass, this._e("soc")));
     const current = Number(stateOf(this._hass, this._e("current")));
     const design = stateOf(this._hass, this._e("design_capacity"));
@@ -3841,7 +3818,8 @@ class HaBmsBleCard extends HTMLElement {
       soc, current, designAh: design, storedWh: stored, packVoltage: voltage,
       charging: status.color === "success",
     });
-    if (!(seconds > 0) && Number.isFinite(runtimeNum) && runtimeNum > 0) {
+    // BMS runtime — це лише час до розряду, тож під час заряду його не підставляємо.
+    if (!(seconds > 0) && status.color !== "success" && Number.isFinite(runtimeNum) && runtimeNum > 0) {
       seconds = runtimeNum;
     }
     let label = this._t("eta_discharging");
@@ -3931,7 +3909,10 @@ class HaBmsBleCard extends HTMLElement {
     const entityId = this._e(entityKey);
     const data = this._statsData;
 
-    if (!data || data.period !== (this._statsPeriod || "today")) {
+    const dataIsStale = !data || (data.rangeKey !== undefined
+      ? data.rangeKey !== this._statsRangeKey()
+      : data.period !== (this._statsPeriod || "today"));
+    if (dataIsStale) {
       return `<p class="bms-muted">${this._t("stats_loading")}</p>`;
     }
 
@@ -3991,6 +3972,7 @@ class HaBmsBleCard extends HTMLElement {
           <div class="lbl">${this._t("stats_period_sum")}</div>
           <div class="val-row"><span class="v">${secondsToHuman(durPeriod, (k) => this._t(k))}</span></div>
         </div>` : ""}
+        ${data.duration && data.duration.coveredFromMs ? `<p class="muted-note" style="grid-column:1/-1;margin:0;">${escapeHtml(this._t("stats_history_partial").replace("{date}", new Date(data.duration.coveredFromMs).toLocaleDateString()))}</p>` : ""}
         <div class="usage-card">
           <div class="lbl">${this._t("stats_duration_30d")}</div>
           <div class="val-row">${btnOrVal}</div>
@@ -4010,7 +3992,22 @@ class HaBmsBleCard extends HTMLElement {
    * під навантаженням/заряду рахується окремим запитом історії струму
    * (fetchLoadChargeSeconds) — той самий період, простій не враховується.
    */
-    _statsCacheKey(period, groupBy, requestedIds) {
+  _statsRangeKey() {
+    return `${this._statsPeriod || "today"}:${this._statsCustomFrom || ""}:${this._statsCustomTo || ""}`;
+  }
+
+  /** Перемальовує лише панель статистики (або всю картку, якщо панелі ще немає). */
+  _rerenderStatsPane() {
+    const statsPane = this.querySelector ? this.querySelector('.bms-tab-pane[data-pane="stats"]') : null;
+    if (statsPane) {
+      statsPane.innerHTML = this._renderStatsPane();
+      this._wireStatsPaneEvents();
+    } else {
+      this._render();
+    }
+  }
+
+  _statsCacheKey(period, groupBy, requestedIds) {
     const devId = this._resolvedDeviceId() || "default";
     const reqStr = requestedIds ? `:${requestedIds}` : "";
     return `${devId}:${period}:${this._statsCustomFrom || ""}:${this._statsCustomTo || ""}:${groupBy}${reqStr}`;
@@ -4034,6 +4031,7 @@ class HaBmsBleCard extends HTMLElement {
     if (!ids.length) return;
     const requestedIds = [...ids].sort().join(",");
     const cacheKey = this._statsCacheKey(period, groupBy, requestedIds);
+    const rangeKey = this._statsRangeKey();
 
     if (!this._statsCache) this._statsCache = new Map();
     const cached = this._statsCache.get(cacheKey);
@@ -4041,8 +4039,13 @@ class HaBmsBleCard extends HTMLElement {
     const ttl = period === "today" ? 60 * 1000 : 10 * 60 * 1000;
     const cacheIsFresh = cached && (now - cached.time < (cached.data && cached.data.error ? 15000 : ttl)) && cached.data && !cached.data.error;
     if (cacheIsFresh) {
+      const changed = this._statsData !== cached.data;
       this._statsData = cached.data;
       this._statsFetchKey = cacheKey;
+      // Раніше тут не було перемальовки: при поверненні до вже
+      // завантаженого періоду/дат чи відкритті секції панель лишалась
+      // на "Завантаження…".
+      if (changed) this._rerenderStatsPane();
       return;
     }
     if (this._statsFetchInFlight) {
@@ -4103,14 +4106,54 @@ class HaBmsBleCard extends HTMLElement {
         if (!means.length) return undefined;
         return means.reduce((s, v) => s + v, 0) / means.length;
       };
-      const discharge = dischargeId ? buildSeries(dischargeId) : undefined;
-      const charge = chargeId ? buildSeries(chargeId) : undefined;
+      // Recorder складає статистику лише по завершених годинах, тож для
+      // періоду, що триває зараз, бракує поточної години (до ~60 хв).
+      // Добираємо її з 5-хвилинної статистики (якщо годинних рядків ще
+      // немає) і з живого стану лічильника відносно останнього рядка.
+      const periodIsLive = end.getTime() >= Date.now() - 60 * 1000;
+      const totalIds = [dischargeId, chargeId].filter(Boolean);
+      let fiveMin = null;
+      if (periodIsLive && totalIds.some((id) => !((result && result[id]) || []).length)) {
+        try {
+          fiveMin = await this._hass.callWS({
+            type: "recorder/statistics_during_period",
+            start_time: start.toISOString(),
+            end_time: end.toISOString(),
+            statistic_ids: totalIds,
+            period: "5minute",
+            types: ["change", "state"],
+          });
+        } catch (e) { fiveMin = null; }
+        if (requestId !== this._statsRequestId || this.isConnected === false || this._activeTab !== "stats") return;
+      }
+      const withLiveTail = (entityId, series) => {
+        if (!entityId || !series || !periodIsLive) return series;
+        let rows = (result && result[entityId]) || [];
+        let sum = series.sum;
+        if (!rows.length && fiveMin && (fiveMin[entityId] || []).length) {
+          rows = fiveMin[entityId];
+          sum = rows.reduce((acc, r) => acc + (Number.isFinite(r.change) ? Math.max(0, r.change) : 0), 0);
+        }
+        const last = rows[rows.length - 1];
+        const live = Number(stateOf(this._hass, entityId));
+        // Хвіст додаємо лише якщо останній рядок справді свіжий (закінчився
+        // не раніше ~2 год тому) — інакше в суму могло б потрапити щось
+        // поза межами ряду (пропуск у статистиці, перезапуск лічильника).
+        const lastEnd = last ? (typeof last.end === "number" ? last.end : Date.parse(last.end)) : NaN;
+        const lastIsFresh = Number.isFinite(lastEnd) && lastEnd >= Date.now() - 2 * 3600 * 1000;
+        if (last && lastIsFresh && Number.isFinite(last.state) && Number.isFinite(live) && live >= last.state) {
+          sum += live - last.state;
+        }
+        return { ...series, sum };
+      };
+      const discharge = dischargeId ? withLiveTail(dischargeId, buildSeries(dischargeId)) : undefined;
+      const charge = chargeId ? withLiveTail(chargeId, buildSeries(chargeId)) : undefined;
       const avgVoltage = buildAvgVoltage(voltageId);
       const currentId = this._e("current");
       const duration = await fetchLoadChargeSeconds(this._hass, currentId, start, end);
       if (requestId !== this._statsRequestId || this.isConnected === false || this._activeTab !== "stats") return;
       this._statsData = {
-        loading: false, error: false, period, groupBy, start, end,
+        loading: false, error: false, period, rangeKey, groupBy, start, end,
         requestedIds,
         discharge, charge, avgVoltage, duration,
         durationAllTime: this._statsAllTimeDuration,
@@ -4122,7 +4165,7 @@ class HaBmsBleCard extends HTMLElement {
       } catch (e) {
       if (requestId !== this._statsRequestId || this.isConnected === false || this._activeTab !== "stats") return;
       // recorder/statistics_during_period недоступний (немає long-term statistics) — чесна підказка, а не поламана картка
-      this._statsData = { loading: false, error: true, period, groupBy, requestedIds };
+      this._statsData = { loading: false, error: true, period, rangeKey, groupBy, requestedIds };
       if (!this._statsCache) this._statsCache = new Map();
       this._statsCache.set(cacheKey, { time: Date.now(), data: this._statsData });
     } finally {
@@ -4437,7 +4480,7 @@ class HaBmsBleCard extends HTMLElement {
           <summary class="info-accordion-title">${t("section_indicators")}</summary>
           <div class="info-accordion-body">
             ${(() => {
-              const runtimeVal = stateOf(this._hass, this._e("runtime"));
+              const runtimeVal = durationStateSeconds(this._hass, this._e("runtime"));
               const rows = [];
               const addRow = (label, value, entityId) => {
                 if (value === undefined || value === null || value === "") return;
@@ -4473,7 +4516,7 @@ class HaBmsBleCard extends HTMLElement {
               addRow(t("lbl_remaining"), remainingAh !== undefined ? `${fmt(remainingAh, 1)} ${t("unit_ah")}` : undefined);
               addRow(t("lbl_cycles"), cycles !== undefined ? `${fmt(cycles, 0)}` : undefined, this._e("charge_cycles"));
               addRow(t("lbl_stored_energy"), stored !== undefined ? `${fmt(stored, 0)} Wh` : undefined, this._e("cycle_capacity"));
-              addRow(t("lbl_runtime"), runtimeVal !== undefined ? `~${secondsToHuman(Number(runtimeVal), t)}` : undefined, this._e("runtime"));
+              addRow(t("lbl_runtime"), runtimeVal !== undefined && runtimeVal > 0 ? `~${secondsToHuman(runtimeVal, t)}` : undefined, this._e("runtime"));
               addRow(t("lbl_balance_current"), balanceCur !== undefined ? `${fmt(balanceCur, 2)} A` : undefined, this._e("current"));
               addRow(t("lbl_heater_current"), heaterCur !== undefined ? `${fmt(heaterCur, 2)} A` : undefined, this._e("current"));
               addRow(t("lbl_link_quality"), link !== undefined ? `${fmt(link, 0)}%` : undefined, this._e("link_quality"));
@@ -6231,6 +6274,7 @@ window.customCards.push({
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
   fmtPower,
+  durationStateSeconds,
   decodeProblemCode,
   getBmsLastUpdatedSecondsAgo,
   formatTimeAgo,

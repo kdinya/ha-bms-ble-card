@@ -55,6 +55,8 @@ device_id: YOUR_BMS_BLE_DEVICE_ID
 
 *(The card automatically resolves all sensors tied to the device).*
 
+Battery without a heater? Some BMS (e.g. Redodo/LiTime with BMS H19x) report the heater as "on" even on models that have none. Enable **Battery has no heater** in the card editor, or set `has_heater: false` in YAML, to hide it.
+
 ---
 
 ## Statistics & Helper Sensors

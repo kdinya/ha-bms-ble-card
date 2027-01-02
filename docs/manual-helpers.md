@@ -42,6 +42,8 @@ sensor:
     unit_time: h
     round: 2
     method: left
+    max_sub_interval:
+      minutes: 1
 
   - platform: integration
     source: sensor.battery_charge_current
@@ -51,6 +53,8 @@ sensor:
     unit_time: h
     round: 2
     method: left
+    max_sub_interval:
+      minutes: 1
 ```
 
 After adding the configuration, restart Home Assistant or reload YAML configurations.

@@ -672,3 +672,125 @@ test("requestedIds exact match avoids substring false positives", () => {
   assert.equal(hasRequestedId(data, "sensor.bms_charge_total"), true, "Exact sensor.bms_charge_total must match");
   assert.equal(hasRequestedId(data, "sensor.bms_voltage"), true, "sensor.bms_voltage must match");
 });
+
+// --- v1.2.11 регресії ---
+const card11 = require("../ha-bms-ble-card.js");
+
+test("durationStateSeconds враховує одиницю виміру runtime (h/min/s)", () => {
+  const h = (state, unit) => ({ states: { "sensor.rt": { state, attributes: unit ? { unit_of_measurement: unit } : {} } } });
+  assert.equal(card11.durationStateSeconds(h("4.5", "h"), "sensor.rt"), 16200);
+  assert.equal(card11.durationStateSeconds(h("90", "min"), "sensor.rt"), 5400);
+  assert.equal(card11.durationStateSeconds(h("120", "s"), "sensor.rt"), 120);
+  assert.equal(card11.durationStateSeconds(h("120"), "sensor.rt"), 120);
+  assert.equal(card11.durationStateSeconds(h("unavailable", "h"), "sensor.rt"), undefined);
+});
+
+function etaCard(states) {
+  const c = Object.create(card11.HaBmsBleCard.prototype);
+  c._hass = { states, entities: {}, language: "uk" };
+  c._config = {};
+  c._resolvedEntities = { runtime: "sensor.rt", current: "sensor.i", soc: "sensor.soc" };
+  return c;
+}
+
+test("_etaInfo: fallback на BMS runtime у годинах не трактується як секунди", () => {
+  const c = etaCard({
+    "sensor.rt": { state: "4.6", attributes: { unit_of_measurement: "h" } },
+    "sensor.i": { state: "-22.6", attributes: {} },
+    "sensor.soc": { state: "73", attributes: {} },
+  });
+  const eta = c._etaInfo();
+  assert.ok(Math.abs(eta.seconds - 4.6 * 3600) < 1, `очікували ~16560 с, отримали ${eta.seconds}`);
+});
+
+test("_etaInfo: під час заряду BMS runtime (час до розряду) не підставляється", () => {
+  const c = etaCard({
+    "sensor.rt": { state: "4.6", attributes: { unit_of_measurement: "h" } },
+    "sensor.i": { state: "12", attributes: {} },
+    "sensor.soc": { state: "73", attributes: {} },
+  });
+  assert.equal(c._etaInfo().seconds, undefined);
+});
+
+test("has_heater: false ховає сутність нагрівача", () => {
+  const c = Object.create(card11.HaBmsBleCard.prototype);
+  c._hass = { states: {}, entities: {} };
+  c._autoEntities = () => ({ heater: "binary_sensor.x_heater", soc: "sensor.soc" });
+  c._config = { has_heater: false };
+  c._resolvedEntities = null;
+  assert.equal(c._effectiveEntities().heater, undefined);
+  c._config = { entities: { heater: "none" } };
+  c._resolvedEntities = null;
+  assert.equal(c._effectiveEntities().heater, undefined);
+  c._config = {};
+  c._resolvedEntities = null;
+  assert.equal(c._effectiveEntities().heater, "binary_sensor.x_heater");
+});
+
+function statsCard(callWS, states) {
+  const c = Object.create(card11.HaBmsBleCard.prototype);
+  c._hass = { states: states || {}, entities: {}, callWS };
+  c._config = {};
+  c._resolvedEntities = { capacity_total: "sensor.cap" };
+  c._render = () => {};
+  c.querySelector = () => null;
+  c._activeTab = "stats";
+  c._statsSections = { discharge: true, charge: false };
+  return c;
+}
+
+test("статистика поточного періоду додає незавершену годину з живого стану", async () => {
+  const now = Date.now();
+  const c = statsCard(async (req) => {
+    if (req.type === "history/history_during_period") return {};
+    return { "sensor.cap": [
+      { start: now - 2 * 3600e3, end: now - 3600e3, change: 5, state: 100 },
+      { start: now - 3600e3, end: now - 600e3, change: 3, state: 103 },
+    ] };
+  }, { "sensor.cap": { state: "110", attributes: {} } });
+  c._statsPeriod = "today";
+  await c._maybeFetchStatsPeriod();
+  assert.ok(Math.abs(c._statsData.discharge.sum - 15) < 1e-9, `5+3+хвіст 7 = 15, отримали ${c._statsData.discharge.sum}`);
+});
+
+test("без годинних рядків (перша година) береться 5-хвилинна статистика", async () => {
+  const now = Date.now();
+  const periods = [];
+  const c = statsCard(async (req) => {
+    if (req.type === "history/history_during_period") return {};
+    periods.push(req.period);
+    if (req.period === "5minute") return { "sensor.cap": [
+      { start: now - 900e3, end: now - 600e3, change: 0.5, state: 50.5 },
+      { start: now - 600e3, end: now - 300e3, change: 0.5, state: 51 },
+    ] };
+    return {};
+  }, { "sensor.cap": { state: "51.2", attributes: {} } });
+  c._statsPeriod = "today";
+  await c._maybeFetchStatsPeriod();
+  assert.ok(periods.includes("5minute"));
+  assert.ok(Math.abs(c._statsData.discharge.sum - 1.2) < 1e-9, `0.5+0.5+0.2 = 1.2, отримали ${c._statsData.discharge.sum}`);
+});
+
+test("повернення до вже завантаженого періоду перемальовує панель (не зависає на 'Завантаження')", async () => {
+  let rerenders = 0;
+  const c = statsCard(async (req) => (req.type === "history/history_during_period" ? {} : { "sensor.cap": [] }));
+  c._rerenderStatsPane = () => { rerenders++; };
+  c._statsPeriod = "yesterday";
+  await c._maybeFetchStatsPeriod();
+  const cachedData = c._statsData;
+  c._statsData = null; // як після перемикання періоду/дат
+  rerenders = 0;
+  await c._maybeFetchStatsPeriod();
+  assert.equal(c._statsData, cachedData);
+  assert.equal(rerenders, 1);
+});
+
+test("fetchLoadChargeSeconds позначає неповне покриття історією", async () => {
+  const start = new Date(Date.now() - 7 * 86400e3);
+  const end = new Date();
+  const firstLu = (Date.now() - 2 * 86400e3) / 1000;
+  const hass = { callWS: async () => ({ "sensor.i": [{ s: "-5", lu: firstLu }, { s: "0", lu: firstLu + 3600 }] }) };
+  const r = await card11.fetchLoadChargeSeconds(hass, "sensor.i", start, end);
+  assert.ok(Math.abs(r.dischargeSeconds - 3600) < 1);
+  assert.ok(Math.abs(r.coveredFromMs - firstLu * 1000) < 1);
+});
