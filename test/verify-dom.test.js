@@ -174,7 +174,7 @@ console.log("Running comprehensive DOM & runtime verification tests...");
   card._t = (k) => mod.I18N.uk[k] || k;
   card._e = (k) => `sensor.${k}`;
   card._batteryName = () => "Test BMS";
-  card._statusInfo = () => ({ label: "Розряджання", icon: "ti-battery", color: "warning" });
+  card._statusInfo = () => ({ state: "discharging", label: "Розряджання", icon: "ti-battery", color: "warning" });
   card._statusColorVars = () => ({ bg: "#fff", fg: "#000" });
   card._balancingActive = () => false;
   card._etaInfo = () => ({ seconds: 3600 });
@@ -237,7 +237,7 @@ console.log("Running comprehensive DOM & runtime verification tests...");
   card._t = (k) => mod.I18N.en[k] || k;
   card._e = (k) => `sensor.${k}`;
   card._batteryName = () => "Test BMS";
-  card._statusInfo = () => ({ label: "Idle", icon: "ti-battery", color: "neutral" });
+  card._statusInfo = () => ({ state: "idle", label: "Idle", icon: "ti-battery", color: "neutral" });
   card._hass = {
     states: {
       "sensor.soc": { state: "85", attributes: {} },
@@ -296,7 +296,7 @@ console.log("ALL VERIFICATION CHECKS PASSED SUCCESSFULLY!");
   card._t = (k) => mod.I18N.uk[k] || k;
   card._e = (k) => (k === "charging" ? "binary_sensor.charging" : `sensor.${k}`);
   card._batteryName = () => "Test BMS";
-  card._statusInfo = () => ({ label: "Заряджається", icon: "ti-battery", color: "success" });
+  card._statusInfo = () => ({ state: "charging", label: "Заряджається", icon: "ti-battery", color: "success" });
   card._statusColorVars = () => ({ bg: "#fff", fg: "#000" });
   card._balancingActive = () => false;
   card._etaInfo = () => ({ seconds: 1200 });
@@ -475,4 +475,75 @@ console.log("ALL VERIFICATION CHECKS PASSED SUCCESSFULLY!");
   assert.doesNotThrow(() => legacy._renderFullView(), "Рендер без нових сенсорів не падає");
 
   console.log("  ✓ BMS_BLE-HA 3.x entities (probes, MOSFET, problems, limits, balancing) verified");
+}
+
+// --- 11. Editor, status and wizard texts follow the selected language ---
+{
+  const cyr = /[а-яіїєґА-ЯІЇЄҐ]/;
+  const hass = { language: "en", states: {}, entities: {}, devices: {}, user: { is_admin: true } };
+  for (const tab of ["main", "entities"]) {
+    const editor = new mod.HaBmsBleCardEditor();
+    editor._hass = hass;
+    editor._config = { language: "en", entities: { device_id: "dev1" } };
+    editor._fullRegistry = { deviceId: "dev1", status: "done", map: {} };
+    editor._tab = tab;
+    editor._render();
+    const html = editor.innerHTML.replace(/<option value="uk"[^>]*>[^<]*<\/option>/g, "").replace(/Українська/g, "");
+    assert.ok(!cyr.test(html), `[en] вкладка редактора ${tab} без кирилиці: ${(html.match(/.{0,40}[а-яіїєґА-ЯІЇЄҐ].{0,40}/) || [""])[0]}`);
+  }
+  const ukEditor = new mod.HaBmsBleCardEditor();
+  ukEditor._hass = hass;
+  ukEditor._config = { language: "uk", entities: { device_id: "dev1" } };
+  ukEditor._fullRegistry = { deviceId: "dev1", status: "done", map: {} };
+  ukEditor._tab = "entities";
+  ukEditor._render();
+  assert.ok(ukEditor.innerHTML.includes(mod.I18N.uk.editor_group_status), "[uk] назва групи сенсорів перекладена");
+  assert.ok(ukEditor.innerHTML.includes(mod.I18N.uk.editor_field_voltage), "[uk] назва поля перекладена");
+
+  for (const lang of ["uk", "en"]) {
+    const card = Object.create(mod.HaBmsBleCard.prototype);
+    card._config = { language: lang };
+    card._t = (k) => mod.I18N[lang][k] || k;
+    card._resolvedEntities = { current: "sensor.i", charging: "binary_sensor.c" };
+    card._hass = { states: { "sensor.i": { state: "5" }, "binary_sensor.c": { state: "on", attributes: {} } }, entities: {} };
+    const st = card._statusInfo();
+    assert.strictEqual(st.state, "charging", `[${lang}] стан заряду`);
+    assert.ok(st.label.startsWith(mod.I18N[lang].status_charging), `[${lang}] підпис статусу перекладено`);
+    assert.strictEqual(mod.chargeFlowState(st), "charging", `[${lang}] анімація потоку не залежить від мови`);
+  }
+  const tEn = (k) => mod.I18N.en[k];
+  assert.strictEqual(mod.secondsToHuman(3661, tEn), "1 h 1 min", "[en] тривалість англійською");
+  assert.strictEqual(mod.secondsToHuman(3661), "1 год 1 хв", "без t лишається українська");
+
+  // Майстер: назви helper-ів мовою картки, а пошук існуючих — за всіма мовами
+  const wiz = new mod.SetupWizard({}, "en");
+  const titles = wiz._titles("wizard_title_used", { name: "Bat", periodKey: "stats_today" });
+  assert.strictEqual(titles[0], "Bat — used (today)", "[en] назва helper-а англійською");
+  assert.ok(titles.includes("Bat — використано (сьогодні)"), "стара українська назва теж шукається (без дублікатів)");
+  console.log("  ✓ Editor, status and wizard localization verified");
+}
+
+// --- 12. BMS_BLE-HA 3.x: stored energy sensor renamed cycle_capacity → cycle_energy ---
+{
+  const reg = [
+    { device_id: "d1", platform: "bms_ble", unique_id: "bms_ble-AA:BB:CC:DD:EE:FF-cycle_energy", entity_id: "sensor.bat_stored_energy_2", disabled_by: null },
+    { device_id: "d1", platform: "bms_ble", unique_id: "bms_ble-AA:BB:CC:DD:EE:FF-cycles", entity_id: "sensor.bat_cycles", disabled_by: null },
+  ];
+  const map = mod.discoverFromFullRegistry(reg, "d1");
+  assert.strictEqual(map.cycle_capacity && map.cycle_capacity.entityId, "sensor.bat_stored_energy_2", "cycle_energy з реєстру → поле cycle_capacity");
+  console.log("  ✓ BMS_BLE-HA 3.x cycle_energy registry key verified");
+}
+
+// --- 13. BMS_BLE-HA 3.x: дочірні пристрої блоків не вважаються окремими батареями ---
+{
+  const hass = {
+    entities: {
+      "sensor.bat_voltage": { entity_id: "sensor.bat_voltage", platform: "bms_ble", device_id: "main" },
+      "sensor.bat_pack_1_voltage": { entity_id: "sensor.bat_pack_1_voltage", platform: "bms_ble", device_id: "pack1" },
+      "sensor.other_voltage": { entity_id: "sensor.other_voltage", platform: "bms_ble", device_id: "other" },
+    },
+    devices: { main: { id: "main" }, pack1: { id: "pack1", via_device_id: "main" }, other: { id: "other" } },
+  };
+  assert.deepStrictEqual(mod.findBmsBleDeviceIds(hass).sort(), ["main", "other"], "блок pack1 відсіяно, дві окремі батареї лишились");
+  console.log("  ✓ BMS_BLE-HA 3.x pack child devices excluded from battery list");
 }

@@ -96,7 +96,7 @@ Before pushing any commit or releasing:
    ```bash
    npm test
    ```
-   (Executes `node --test test/logic.test.js test/smoke-render.test.js`). Must pass 100% with zero errors.
+   (Executes `node --test test/logic.test.js test/smoke-render.test.js test/verify-dom.test.js`). Must pass 100% with zero errors.
 3. **Clean Working Tree**: Ensure no temporary artifacts, logs, or unstaged files remain:
    ```bash
    git status
@@ -109,16 +109,22 @@ Before pushing any commit or releasing:
 - **Guideline for AI**:
   - Whenever researching BMS behavior, entity naming conventions, translation keys, default entity states, or attributes, ALWAYS check `BMS_BLE-HA` documentation and source code first (`custom_components/bms_ble/const.py`, `sensor.py`, `binary_sensor.py`).
   - **Proactive Upstream Tracking**: Periodically monitor releases, updates, and new features in [`patman15/BMS_BLE-HA`](https://github.com/patman15/BMS_BLE-HA) (and its core library `aiobmsble`). Whenever useful updates, new BMS attributes/sensors, or new capabilities appear upstream, proactively analyze them and propose concrete card improvements to the user.
-  - Key upstream characteristics to always keep in mind:
+  - Key upstream characteristics to always keep in mind (BMS_BLE-HA 3.0.x, `aiobmsble` 1.x):
     - **Polling interval**: Default is ~30 seconds (Bluetooth LE constraints).
-    - **Disabled by default**: Several entities (`max_cell_voltage`, `min_cell_voltage`, `balancer`, `heater`, `rssi`, `link_quality`) have `entity_registry_enabled_default = False` in Home Assistant and need user activation in HA device settings.
+    - **Entity keys**: unique_id has the form `bms_ble-{mac}-{key}`; the last segment is the key the card maps via `BMS_BLE_KEY_MAP`. Version 3.x renamed `cycle_capacity` to `cycle_energy` (Stored energy, Wh) — both keys must stay mapped.
+    - **Disabled by default**: `max_cell_voltage`, `min_cell_voltage`, `max_cell_voltage_index`, `min_cell_voltage_index`, `balancer`, `heater`, `charge_mosfet`, `discharge_mosfet`, `rssi`, `link_quality`, individual temperature probes and all `limit_*` sensors have `entity_registry_enabled_default = False` and need user activation in HA device settings. They are found only through the full entity registry (`config/entity_registry/list`).
+    - **Hardware-dependent entities**: binary sensors and `optional` sensors are created only if the specific BMS reports the value; missing entities are normal, not a card bug.
+    - **Temperature**: `sensor.*_temperature` is the average (cell probes preferred). Individual probes are separate sensors with translation key `temperature_<kind>` (`cell`, `mosfet`, `pcb`, `heater`, `balancer`, `ambient`, …). The old `temperature_sensors` attribute no longer exists.
+    - **Problems**: `binary_sensor.*_problem` (attribute `problem_code`, hex); `sensor.*_problem_severity` (`ok`, `info`, `warn`, `protect`, `fault`); `sensor.*_problem_description` (worst problem text, attributes `count`, `problems` — list of `{kind, level, text}`, `kinds`).
+    - **Protection limits**: `sensor.*_limit_<name>` (`cell_ovp`, `cell_uvp`, `pack_ovp`, `pack_uvp`, `charge_ocp`, `discharge_ocp`, `charge_otp`, `charge_utp`, `discharge_otp`, `discharge_utp`, `fet_otp`, `fet_utp`).
+    - **Multi-pack batteries**: each pack is a child device (`via_device` of the main battery) with its own pack-level sensors; the old `pack_*` attributes are gone. Child devices must not be offered as separate batteries.
+    - **Cell extreme indexes**: `max_cell_voltage_index` / `min_cell_voltage_index` are 1-based and may pick any of several equal cells; the card computes extremes from `cell_voltages` instead.
     - **Attributes available**:
-      - `temperature_sensors`: array of individual physical temperature probe readings on the temperature sensor.
-      - `problem_code`: hex error/alarm code on `binary_sensor.*_problem`.
-      - `battery_mode`: operational mode (`charging`, `discharging`, `idle`) on `binary_sensor.*_battery_charging`.
-      - `cells`: active balancing bitmask on `binary_sensor.*_balancer`.
       - `cell_voltages`: array of individual cell voltages on `sensor.*_delta_cell_voltage`.
-      - `cell_number`: 1-based index of extreme cells on `max_cell_voltage` and `min_cell_voltage`.
+      - `balancing_cells`: active balancing bitmask string on `binary_sensor.*_balancer` (older versions used `cells`; keep the fallback).
+      - `battery_mode`: operational mode on `binary_sensor.*_battery_charging`.
+      - `problem_code`: hex error/alarm code on `binary_sensor.*_problem`.
+      - `balance_current`, `heater_current`: lists of currents (A) on `sensor.*_current`, when reported.
 
 
 ## 5. Definition of Done for Every Feature

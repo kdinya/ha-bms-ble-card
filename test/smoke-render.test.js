@@ -286,19 +286,19 @@ console.log("Discovered:", Object.keys(discovered).sort().join(", "));
 // BMS-платі, а не загальне "не знайдено автоматично". ---
 {
   const editor = Object.create(mod.HaBmsBleCardEditor.prototype);
-  editor._config = { entities: { device_id: "dev1" } };
+  editor._config = { language: "uk", entities: { device_id: "dev1" } };
   editor._mounted = false;
   editor._hass = { entities: {}, states: {} };
   // Симулюємо ВЖЕ завершений запит повного реєстру, який нічого не знайшов
   editor._fullRegistry = { deviceId: "dev1", status: "done", map: {} };
 
-  const balHint = editor._renderEntityField("balancer", "Балансир", "binary_sensor");
+  const balHint = editor._renderEntityField("balancer", "editor_field_balancer", "binary_sensor");
   assert.match(balHint, /не передає ці дані по BLE/, "апаратно-залежне поле пояснює можливу відсутність підтримки");
   assert.match(balHint, /JK BMS/, "згадка конкретного відомого прикладу (JK BMS) для довіри до пояснення");
 
   // Звичайне (не апаратно-залежне) поле в тій самій ситуації — просто
   // "не знайдено автоматично", без спекуляцій про причину.
-  const voltageHint = editor._renderEntityField("voltage", "Напруга (V)", "sensor");
+  const voltageHint = editor._renderEntityField("voltage", "editor_field_voltage", "sensor");
   assert.match(voltageHint, /не знайдено автоматично/);
   assert.ok(!voltageHint.includes("BLE"), "для звичайного поля не додаємо апаратне пояснення");
 

@@ -326,11 +326,12 @@ test("moreInfoAttr: повертає data-more-info лише коли entity_id 
   assert.match(attr, /role="button"/);
 });
 
-test("chargeFlowState: мапить підпис статусу на стан анімації потоку", () => {
-  assert.equal(chargeFlowState("Заряджається"), "charging");
-  assert.equal(chargeFlowState("Розряджається"), "discharging");
-  assert.equal(chargeFlowState("У простої"), null);
-  assert.equal(chargeFlowState("Проблема"), null);
+test("chargeFlowState: мапить стан статусу на стан анімації потоку незалежно від мови", () => {
+  assert.equal(chargeFlowState({ state: "charging", label: "Charging (Bulk)" }), "charging");
+  assert.equal(chargeFlowState({ state: "discharging", label: "Розряджається" }), "discharging");
+  assert.equal(chargeFlowState({ state: "idle", label: "Idle" }), null);
+  assert.equal(chargeFlowState({ state: "problem", label: "Problem" }), null);
+  assert.equal(chargeFlowState("charging"), "charging");
   assert.equal(chargeFlowState(undefined), null);
 });
 
@@ -543,11 +544,11 @@ test("chargeFlowState supports charging mode prefixes like Bulk/Absorption/Float
   let ctx = {};
   eval(evalCode);
   
-  assert.strictEqual(ctx.chargeFlowState("Заряджається"), "charging");
-  assert.strictEqual(ctx.chargeFlowState("Заряджається (Bulk)"), "charging");
-  assert.strictEqual(ctx.chargeFlowState("Заряджається (Float)"), "charging");
-  assert.strictEqual(ctx.chargeFlowState("Розряджається"), "discharging");
-  assert.strictEqual(ctx.chargeFlowState("У простої"), null);
+  assert.strictEqual(ctx.chargeFlowState({ state: "charging", label: "Заряджається" }), "charging");
+  assert.strictEqual(ctx.chargeFlowState({ state: "charging", label: "Заряджається (Bulk)" }), "charging");
+  assert.strictEqual(ctx.chargeFlowState({ state: "charging", label: "Charging (Float)" }), "charging");
+  assert.strictEqual(ctx.chargeFlowState({ state: "discharging", label: "Discharging" }), "discharging");
+  assert.strictEqual(ctx.chargeFlowState({ state: "idle", label: "У простої" }), null);
 });
 
 

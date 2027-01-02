@@ -226,6 +226,74 @@ editor_tab_general: "Основне",
     editor_wizard_err_admin: "Потрібні права адміністратора HA, щоб створювати helper-сенсори. Скористайтесь мануальною інструкцією в README.",
     editor_wizard_err_power: "Вкажіть Потужність (або Струм) вище, щоб можна було створити сенсори споживання.",
     editor_wizard_err_auto: "Не вдалося створити сенсори автоматично",
+    unit_min_short: "хв",
+    unit_hour_short: "год",
+    editor_group_main: "Основні",
+    editor_group_cells: "Комірки (діагностика)",
+    editor_group_status: "Статус і діагностика BMS",
+    editor_group_capacity: "Використана ємність — розряд (можна заповнити майстром нижче)",
+    editor_group_charge: "Отримано ємності — заряд (можна заповнити майстром нижче)",
+    editor_group_discharge_time: "Час розряду (можна заповнити майстром нижче)",
+    editor_group_charge_time: "Час заряду (можна заповнити майстром нижче)",
+    editor_field_voltage: "Напруга",
+    editor_field_current: "Струм",
+    editor_field_power: "Потужність",
+    editor_field_soc: "SOC (заряд, %)",
+    editor_field_temperature: "Температура",
+    editor_field_runtime: "Час роботи (прогноз)",
+    editor_field_delta_cell_voltage: "Різниця напруг комірок (Delta cell voltage)",
+    editor_field_max_cell_voltage: "Макс. напруга комірки (Max cell voltage)",
+    editor_field_min_cell_voltage: "Мін. напруга комірки (Min cell voltage)",
+    editor_field_charging: "Заряджається (binary_sensor)",
+    editor_field_balancer: "Балансир",
+    editor_field_heater: "Нагрівач",
+    editor_field_problem: "Проблема",
+    editor_field_problem_severity: "Рівень проблеми",
+    editor_field_problem_description: "Опис проблеми",
+    editor_field_charge_mosfet: "Ключ заряду (MOSFET)",
+    editor_field_discharge_mosfet: "Ключ розряду (MOSFET)",
+    editor_field_link_quality: "Якість звʼязку",
+    editor_field_rssi: "RSSI",
+    editor_field_charge_cycles: "Цикли заряду",
+    editor_field_design_capacity: "Номінальна ємність (Ah)",
+    editor_field_cycle_capacity: "Накопичена енергія / ємність циклу (Wh)",
+    editor_field_soh: "SOH / стан батареї (%)",
+    editor_hint_manual: "вручну",
+    editor_hint_manual_was: "вручну (авто було: {entity})",
+    editor_hint_disabled: "знайдено {entity}, але сутність вимкнена за замовчуванням — увімкніть її в HA (Налаштування → Пристрої та сервіси → Сутності), щоб бачити значення",
+    editor_hint_auto: "✓ авто: {entity}",
+    editor_hint_searching: "пошук…",
+    editor_hint_hw_missing: "сутність не створена — ваша BMS-плата (драйвер aiobmsble), ймовірно, не передає ці дані по BLE. Це нормально: не всі виробники підтримують цю функцію (підтверджено, наприклад, для JK BMS). Можете лишити поле порожнім.",
+    editor_hint_not_found: "не знайдено автоматично",
+    editor_device_found: "✓ Пристрій: {name} — автоматично знайдено {count} сенсорів (SOC, напруга, струм, комірки…). Ручні поля нижче не потрібні.",
+    editor_device_many: "Знайдено {count} акумуляторів BMS_BLE-HA — оберіть потрібний.",
+    editor_device_none: "Акумулятор BMS_BLE-HA не знайдено. Встановіть інтеграцію і підключіть батарею, або вкажіть device_id.",
+    editor_device_select: "— оберіть акумулятор —",
+    editor_device_picker: "Акумулятор (BMS_BLE-HA)",
+    editor_cells_title: "Окремі сенсори напруги комірок (опційно)",
+    editor_cells_desc: "Не обовʼязково: якщо залишити порожнім, картка сама візьме масив напруг з атрибута cell_voltages сенсора різниці напруг комірок вище.",
+    editor_cell_label: "Комірка {n}",
+    editor_cell_remove: "Прибрати",
+    editor_wizard_starting: "Запускаю…",
+    editor_wizard_progress: "Створення…",
+    editor_wizard_err_manual: "Скористайтесь мануальною інструкцією в README — розділ \"Helper-сенсори вручну\".",
+    editor_wizard_configured: "✓ Сенсори споживання (заряд і розряд) вже налаштовані.",
+    editor_wizard_configured_time: "✓ Сенсори споживання (заряд і розряд) і часу заряду/розряду вже налаштовані.",
+    editor_wizard_desc_time: "Створить helper-сенсори ємності розряду і заряду окремо (накопичена + сьогодні/тиждень/місяць для кожного) та часу розряду і заряду (сьогодні/тиждень/місяць для кожного) через вбудований механізм Helpers у HA. Потрібні admin-права.",
+    editor_wizard_desc_no_time: "Створить helper-сенсори ємності розряду і заряду окремо (накопичена + сьогодні/тиждень/місяць для кожного) через вбудований механізм Helpers у HA — для часу розряду/заряду вкажіть сенсор \"Заряджається\" у розділі \"Статус і діагностика BMS\" вище. Потрібні admin-права.",
+    wizard_title_discharge: "{name} — розряд ({unit}, без заряду)",
+    wizard_title_discharge_total: "{name} — накопичена ємність розряду",
+    wizard_title_used: "{name} — використано ({period})",
+    wizard_title_charge: "{name} — заряд ({unit}, без розряду)",
+    wizard_title_charge_total: "{name} — накопичена ємність заряду",
+    wizard_title_received: "{name} — отримано заряду ({period})",
+    wizard_title_discharge_time: "{name} — час розряду ({period})",
+    wizard_title_charge_time: "{name} — час заряду ({period})",
+    wizard_step_creating: "Створюю \"{title}\"…",
+    wizard_step_exists: "↺ вже є — {entity}",
+    wizard_time_skipped: "⏱ Час розряду і заряду пропущено (не вказано сенсор \"Заряджається\")",
+    wizard_err_unexpected_step: "{kind} — неочікуваний крок \"{step}\"",
+    wizard_err_no_entity: "{kind} створено, але entity_id не зʼявився в реєстрі",
     btn_close: "Закрити",
     lang_uk: "Українська",
     lang_en: "English",
@@ -428,11 +496,84 @@ editor_tab_general: "General",
     editor_wizard_err_admin: "HA admin rights required to create helper sensors. Use manual instructions in README.",
     editor_wizard_err_power: "Specify Power (or Current) above to create consumption sensors.",
     editor_wizard_err_auto: "Failed to create sensors automatically",
+    unit_min_short: "min",
+    unit_hour_short: "h",
+    editor_group_main: "Main",
+    editor_group_cells: "Cells (diagnostics)",
+    editor_group_status: "BMS status and diagnostics",
+    editor_group_capacity: "Used capacity — discharge (can be filled by the wizard below)",
+    editor_group_charge: "Received capacity — charge (can be filled by the wizard below)",
+    editor_group_discharge_time: "Discharge time (can be filled by the wizard below)",
+    editor_group_charge_time: "Charge time (can be filled by the wizard below)",
+    editor_field_voltage: "Voltage",
+    editor_field_current: "Current",
+    editor_field_power: "Power",
+    editor_field_soc: "SOC (charge, %)",
+    editor_field_temperature: "Temperature",
+    editor_field_runtime: "Runtime (forecast)",
+    editor_field_delta_cell_voltage: "Delta cell voltage",
+    editor_field_max_cell_voltage: "Max cell voltage",
+    editor_field_min_cell_voltage: "Min cell voltage",
+    editor_field_charging: "Charging (binary_sensor)",
+    editor_field_balancer: "Balancer",
+    editor_field_heater: "Heater",
+    editor_field_problem: "Problem",
+    editor_field_problem_severity: "Problem severity",
+    editor_field_problem_description: "Problem description",
+    editor_field_charge_mosfet: "Charge MOSFET",
+    editor_field_discharge_mosfet: "Discharge MOSFET",
+    editor_field_link_quality: "Link quality",
+    editor_field_rssi: "RSSI",
+    editor_field_charge_cycles: "Charge cycles",
+    editor_field_design_capacity: "Design capacity (Ah)",
+    editor_field_cycle_capacity: "Stored energy / cycle capacity (Wh)",
+    editor_field_soh: "SOH / battery health (%)",
+    editor_hint_manual: "manual",
+    editor_hint_manual_was: "manual (auto was {entity})",
+    editor_hint_disabled: "found {entity}, but the entity is disabled by default — enable it in HA (Settings → Devices & services → Entities) to see its value",
+    editor_hint_auto: "✓ auto — {entity}",
+    editor_hint_searching: "searching…",
+    editor_hint_hw_missing: "entity not created — your BMS board (aiobmsble driver) most likely does not report this data over BLE. This is normal, not every vendor supports it (confirmed e.g. for JK BMS). You can leave this field empty.",
+    editor_hint_not_found: "not found automatically",
+    editor_device_found: "✓ Device {name} — {count} sensors found automatically (SOC, voltage, current, cells…). The manual fields below are not needed.",
+    editor_device_many: "Found {count} BMS_BLE-HA batteries — pick the one you need.",
+    editor_device_none: "No BMS_BLE-HA battery found. Install the integration and connect the battery, or set device_id.",
+    editor_device_select: "— select battery —",
+    editor_device_picker: "Battery (BMS_BLE-HA)",
+    editor_cells_title: "Individual cell voltage sensors (optional)",
+    editor_cells_desc: "Optional. If left empty, the card takes the voltage array from the cell_voltages attribute of the delta cell voltage sensor above.",
+    editor_cell_label: "Cell {n}",
+    editor_cell_remove: "Remove",
+    editor_wizard_starting: "Starting…",
+    editor_wizard_progress: "Creating…",
+    editor_wizard_err_manual: "Use the manual instructions in README, section \"Helper sensors manually\".",
+    editor_wizard_configured: "✓ Consumption sensors (charge and discharge) are already set up.",
+    editor_wizard_configured_time: "✓ Consumption sensors (charge and discharge) and charge/discharge time sensors are already set up.",
+    editor_wizard_desc_time: "Creates helper sensors for discharge and charge capacity separately (accumulated + today/week/month for each) and discharge and charge time (today/week/month for each) using the built-in HA Helpers. Admin rights required.",
+    editor_wizard_desc_no_time: "Creates helper sensors for discharge and charge capacity separately (accumulated + today/week/month for each) using the built-in HA Helpers — for discharge/charge time, set the \"Charging\" sensor in the \"BMS status and diagnostics\" section above. Admin rights required.",
+    wizard_title_discharge: "{name} — discharge ({unit}, no charge)",
+    wizard_title_discharge_total: "{name} — accumulated discharge capacity",
+    wizard_title_used: "{name} — used ({period})",
+    wizard_title_charge: "{name} — charge ({unit}, no discharge)",
+    wizard_title_charge_total: "{name} — accumulated charge capacity",
+    wizard_title_received: "{name} — charge received ({period})",
+    wizard_title_discharge_time: "{name} — discharge time ({period})",
+    wizard_title_charge_time: "{name} — charge time ({period})",
+    wizard_step_creating: "Creating \"{title}\"…",
+    wizard_step_exists: "↺ already exists — {entity}",
+    wizard_time_skipped: "⏱ Discharge and charge time skipped (no \"Charging\" sensor set)",
+    wizard_err_unexpected_step: "{kind} — unexpected step \"{step}\"",
+    wizard_err_no_entity: "{kind} was created, but its entity_id did not appear in the registry",
     btn_close: "Close",
     lang_uk: "Українська",
     lang_en: "English",
   },
 };
+/** Підставляє {name}-плейсхолдери у рядок перекладу. */
+function fillI18n(text, params) {
+  if (!params) return text;
+  return String(text).replace(/\{(\w+)\}/g, (m, k) => (params[k] !== undefined && params[k] !== null ? String(params[k]) : m));
+}
 const I18N_LANG_KEY = "ha-bms-ble-card-lang";
 const HOME_SECTIONS_STORAGE_KEY = "ha-bms-ble-card-home-sections";
 const REDUCED_MOTION_STORAGE_KEY = "ha-bms-ble-card-reduced-motion";
@@ -716,15 +857,16 @@ function chargeOnlyTemplate(value) {
   return Math.max(n, 0);
 }
 
-function secondsToHuman(seconds) {
+function secondsToHuman(seconds, t) {
+  const tr = typeof t === "function" ? t : (k) => I18N.uk[k];
   if (seconds === undefined || seconds === null) return "—";
   const s = Number(seconds);
   if (!Number.isFinite(s) || s < 0) return "—";
   const totalMinutes = Math.round(s / 60);
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
-  if (h <= 0) return `${m} хв`;
-  return `${h} год ${m} хв`;
+  if (h <= 0) return `${m} ${tr("unit_min_short")}`;
+  return `${h} ${tr("unit_hour_short")} ${m} ${tr("unit_min_short")}`;
 }
 
 /**
@@ -1096,7 +1238,13 @@ function findBmsBleDeviceIds(hass) {
   for (const e of Object.values(hass.entities)) {
     if (e && e.platform === BMS_BLE_DOMAIN && e.device_id) ids.add(e.device_id);
   }
-  return Array.from(ids);
+  // BMS_BLE-HA 3.x: окремі блоки багатоблочної батареї — дочірні пристрої
+  // (via_device_id = основна батарея), а не окремі акумулятори.
+  const devices = hass.devices || {};
+  return Array.from(ids).filter((id) => {
+    const parent = devices[id] && devices[id].via_device_id;
+    return !(parent && ids.has(parent));
+  });
 }
 
 /** Список сутностей конкретного пристрою з розширеною інформацією,
@@ -1188,6 +1336,8 @@ const BMS_BLE_KEY_MAP = {
   battery_charging: "charging",
   problem: "problem",
   cycle_capacity: "cycle_capacity",
+  // BMS_BLE-HA 3.x перейменував unique_id cycle_capacity → cycle_energy
+  cycle_energy: "cycle_capacity",
   temperature: "temperature",
 };
 
@@ -1282,7 +1432,7 @@ const KEYWORD_RULES = [
   { key: "link_quality", domain: "sensor", test: (o) => o.includes("link_quality") || o.includes("linkquality") },
   { key: "charge_cycles", domain: "sensor", test: (o) => o.includes("cycle") && !o.includes("capacity") && !o.includes("charge") },
   { key: "design_capacity", domain: "sensor", test: (o) => o.includes("design") && o.includes("cap") },
-  { key: "cycle_capacity", domain: "sensor", test: (o) => o.includes("cycle") && o.includes("cap") },
+  { key: "cycle_capacity", domain: "sensor", test: (o) => (o.includes("cycle") && (o.includes("cap") || o.includes("energy"))) || o.includes("stored_energy") },
   { key: "soh", domain: "sensor", test: (o) => hasWord(o, "soh") || o.includes("battery_health") || (o.includes("health") && !o.includes("unhealthy")) },
   { key: "balancer", domain: "binary_sensor", test: (o) => o.includes("balanc") },
   { key: "heater", domain: "binary_sensor", test: (o) => o.includes("heater") || o.includes("heating") },
@@ -1395,33 +1545,51 @@ function autoDiscoverEntities(hass, deviceId) {
  * utility_meter: cycle, delta_values, periodically_resetting required.
  * -------------------------------------------------------------------- */
 const CAPACITY_CYCLES = [
-  { key: "capacity_daily", label: "Сьогодні", cycle: "daily" },
-  { key: "capacity_weekly", label: "Тиждень", cycle: "weekly" },
-  { key: "capacity_monthly", label: "Місяць", cycle: "monthly" },
+  { key: "capacity_daily", labelKey: "stats_today", cycle: "daily" },
+  { key: "capacity_weekly", labelKey: "stats_week", cycle: "weekly" },
+  { key: "capacity_monthly", labelKey: "stats_month", cycle: "monthly" },
 ];
 
 const DISCHARGE_CYCLES = [
-  { key: "discharge_time_daily", label: "Сьогодні", days: 1 },
-  { key: "discharge_time_weekly", label: "Тиждень", days: 7 },
-  { key: "discharge_time_monthly", label: "Місяць", days: 30 },
+  { key: "discharge_time_daily", labelKey: "stats_today", days: 1 },
+  { key: "discharge_time_weekly", labelKey: "stats_week", days: 7 },
+  { key: "discharge_time_monthly", labelKey: "stats_month", days: 30 },
 ];
 
 const CHARGE_CYCLES = [
-  { key: "charge_daily", label: "Сьогодні", cycle: "daily" },
-  { key: "charge_weekly", label: "Тиждень", cycle: "weekly" },
-  { key: "charge_monthly", label: "Місяць", cycle: "monthly" },
+  { key: "charge_daily", labelKey: "stats_today", cycle: "daily" },
+  { key: "charge_weekly", labelKey: "stats_week", cycle: "weekly" },
+  { key: "charge_monthly", labelKey: "stats_month", cycle: "monthly" },
 ];
 
 const CHARGE_TIME_CYCLES = [
-  { key: "charge_time_daily", label: "Сьогодні", days: 1 },
-  { key: "charge_time_weekly", label: "Тиждень", days: 7 },
-  { key: "charge_time_monthly", label: "Місяць", days: 30 },
+  { key: "charge_time_daily", labelKey: "stats_today", days: 1 },
+  { key: "charge_time_weekly", labelKey: "stats_week", days: 7 },
+  { key: "charge_time_monthly", labelKey: "stats_month", days: 30 },
 ];
 
 
 class SetupWizard {
-  constructor(hass) {
+  constructor(hass, lang) {
     this.hass = hass;
+    this.lang = I18N[lang] ? lang : "uk";
+  }
+
+  _tr(key, params, lang = this.lang) {
+    const dict = I18N[lang] || I18N.uk;
+    return fillI18n(dict[key] || I18N.en[key] || I18N.uk[key] || key, params);
+  }
+
+  /** Назва helper-а мовою картки + варіанти іншими мовами, щоб повторний
+   *  запуск після зміни мови знаходив уже створені helper-и, а не дублював їх. */
+  _titles(key, params) {
+    const langs = [this.lang, ...Object.keys(I18N).filter((l) => l !== this.lang)];
+    const titles = langs.map((l) => {
+      const p = { ...params };
+      if (p.periodKey) p.period = this._tr(p.periodKey, null, l).toLowerCase();
+      return this._tr(key, p, l);
+    });
+    return [...new Set(titles)];
   }
 
   get isAdmin() {
@@ -1445,12 +1613,13 @@ class SetupWizard {
     } catch (e) { /* best effort */ }
   }
 
-  async _existingEntry(title) {
+  async _existingEntry(titles) {
+    const list = Array.isArray(titles) ? titles : [titles];
     const entries = await this.hass.callWS({ type: "config_entries/get" });
     return entries.find(
       (e) =>
         ["integration", "utility_meter", "history_stats", "template"].includes(e.domain) &&
-        e.title === title
+        list.includes(e.title)
     );
   }
 
@@ -1464,8 +1633,9 @@ class SetupWizard {
     return undefined;
   }
 
-  async ensureDischargeTemplateSensor(sourceEntity, title, unit, deviceClass) {
-    const existing = await this._existingEntry(title);
+  async ensureDischargeTemplateSensor(sourceEntity, titles, unit, deviceClass) {
+    const existing = await this._existingEntry(titles);
+    const title = Array.isArray(titles) ? titles[0] : titles;
     if (existing) {
       const entityId = await this._entityForEntry(existing.entry_id);
       if (entityId) return { entityId, created: false };
@@ -1477,7 +1647,7 @@ class SetupWizard {
     }
     if (step.type !== "form") {
       await this._abortFlow(flow.flow_id);
-      throw new Error(`template: неочікуваний крок "${step.type}"`);
+      throw new Error(this._tr("wizard_err_unexpected_step", { kind: "template", step: step.type }));
     }
     const payload = {
       name: title,
@@ -1501,7 +1671,7 @@ class SetupWizard {
       );
     }
     const entityId = await this._entityForEntry(result.result.entry_id || result.result);
-    if (!entityId) throw new Error("template створено, але entity_id не з'явився в registry");
+    if (!entityId) throw new Error(this._tr("wizard_err_no_entity", { kind: "template" }));
     return { entityId, created: true };
   }
 
@@ -1510,8 +1680,9 @@ class SetupWizard {
    * config-flow, лише формула бере [value, 0] | max замість min | abs —
    * додатне (заряд) лишається як є, від'ємне (розряд) стає нулем.
    */
-  async ensureChargeTemplateSensor(sourceEntity, title, unit, deviceClass) {
-    const existing = await this._existingEntry(title);
+  async ensureChargeTemplateSensor(sourceEntity, titles, unit, deviceClass) {
+    const existing = await this._existingEntry(titles);
+    const title = Array.isArray(titles) ? titles[0] : titles;
     if (existing) {
       const entityId = await this._entityForEntry(existing.entry_id);
       if (entityId) return { entityId, created: false };
@@ -1523,7 +1694,7 @@ class SetupWizard {
     }
     if (step.type !== "form") {
       await this._abortFlow(flow.flow_id);
-      throw new Error(`template: неочікуваний крок "${step.type}"`);
+      throw new Error(this._tr("wizard_err_unexpected_step", { kind: "template", step: step.type }));
     }
     const payload = {
       name: title,
@@ -1546,12 +1717,13 @@ class SetupWizard {
       );
     }
     const entityId = await this._entityForEntry(result.result.entry_id || result.result);
-    if (!entityId) throw new Error("template створено, але entity_id не з'явився в registry");
+    if (!entityId) throw new Error(this._tr("wizard_err_no_entity", { kind: "template" }));
     return { entityId, created: true };
   }
 
-  async ensureIntegral(sourceEntity, title, unitTime = "h") {
-    const existing = await this._existingEntry(title);
+  async ensureIntegral(sourceEntity, titles, unitTime = "h") {
+    const existing = await this._existingEntry(titles);
+    const title = Array.isArray(titles) ? titles[0] : titles;
     if (existing) {
       const entityId = await this._entityForEntry(existing.entry_id);
       if (entityId) return { entityId, created: false };
@@ -1573,12 +1745,13 @@ class SetupWizard {
     }
     const entryId = result.result && (result.result.entry_id || result.result);
     const entityId = await this._entityForEntry(entryId);
-    if (!entityId) throw new Error("integration створено, але entity_id не з'явився");
+    if (!entityId) throw new Error(this._tr("wizard_err_no_entity", { kind: "integration" }));
     return { entityId, created: true };
   }
 
-  async ensureUtilityMeter(sourceEntity, title, cycle) {
-    const existing = await this._existingEntry(title);
+  async ensureUtilityMeter(sourceEntity, titles, cycle) {
+    const existing = await this._existingEntry(titles);
+    const title = Array.isArray(titles) ? titles[0] : titles;
     if (existing) {
       const entityId = await this._entityForEntry(existing.entry_id);
       if (entityId) return { entityId, created: false };
@@ -1603,7 +1776,7 @@ class SetupWizard {
     }
     const entryId = result.result && (result.result.entry_id || result.result);
     const entityId = await this._entityForEntry(entryId);
-    if (!entityId) throw new Error("utility_meter створено, але entity_id не з'явився");
+    if (!entityId) throw new Error(this._tr("wizard_err_no_entity", { kind: "utility_meter" }));
     return { entityId, created: true };
   }
 
@@ -1613,8 +1786,9 @@ class SetupWizard {
    *   state → {state: ["off"]}
    *   options → {duration: {days, hours, minutes, seconds}}
    */
-  async ensureHistoryStats(sourceEntity, title, states, days) {
-    const existing = await this._existingEntry(title);
+  async ensureHistoryStats(sourceEntity, titles, states, days) {
+    const existing = await this._existingEntry(titles);
+    const title = Array.isArray(titles) ? titles[0] : titles;
     if (existing) {
       const entityId = await this._entityForEntry(existing.entry_id);
       if (entityId) return { entityId, created: false };
@@ -1649,7 +1823,7 @@ class SetupWizard {
     }
     const entryId = step.result && (step.result.entry_id || step.result);
     const entityId = await this._entityForEntry(entryId);
-    if (!entityId) throw new Error("history_stats створено, але entity_id не з'явився");
+    if (!entityId) throw new Error(this._tr("wizard_err_no_entity", { kind: "history_stats" }));
     return { entityId, created: true };
   }
 
@@ -1663,76 +1837,76 @@ class SetupWizard {
     const unit = sourceKind === "current" ? "A" : "W";
     const deviceClass = sourceKind === "current" ? "current" : "power";
 
-    const dischargeTitle = `${batteryName} — розряд (${unit}, без заряду)`;
-    report(`Створюю "${dischargeTitle}"…`);
+    const dischargeTitle = this._titles("wizard_title_discharge", { name: batteryName, unit });
+    report(this._tr("wizard_step_creating", { title: dischargeTitle[0] }));
     const discharge = await this.ensureDischargeTemplateSensor(
       sourceEntity, dischargeTitle, unit, deviceClass
     );
-    report(discharge.created ? `✓ ${discharge.entityId}` : `↺ вже є: ${discharge.entityId}`);
+    report(discharge.created ? `✓ ${discharge.entityId}` : this._tr("wizard_step_exists", { entity: discharge.entityId }));
 
-    const totalTitle = `${batteryName} — накопичена ємність розряду`;
-    report(`Створюю "${totalTitle}"…`);
+    const totalTitle = this._titles("wizard_title_discharge_total", { name: batteryName });
+    report(this._tr("wizard_step_creating", { title: totalTitle[0] }));
     const total = await this.ensureIntegral(discharge.entityId, totalTitle);
-    report(total.created ? `✓ ${total.entityId}` : `↺ вже є: ${total.entityId}`);
+    report(total.created ? `✓ ${total.entityId}` : this._tr("wizard_step_exists", { entity: total.entityId }));
 
     const entities = { capacity_total: total.entityId };
-    for (const { key, label, cycle } of CAPACITY_CYCLES) {
-      const title = `${batteryName} — використано (${label.toLowerCase()})`;
-      report(`Створюю "${title}"…`);
+    for (const { key, labelKey, cycle } of CAPACITY_CYCLES) {
+      const title = this._titles("wizard_title_used", { name: batteryName, periodKey: labelKey });
+      report(this._tr("wizard_step_creating", { title: title[0] }));
       const meter = await this.ensureUtilityMeter(total.entityId, title, cycle);
-      report(meter.created ? `✓ ${meter.entityId}` : `↺ вже є: ${meter.entityId}`);
+      report(meter.created ? `✓ ${meter.entityId}` : this._tr("wizard_step_exists", { entity: meter.entityId }));
       entities[key] = meter.entityId;
     }
 
     // Дзеркало вище для заряду: той самий ланцюжок (template з max замість
     // min|abs → integral → 3x utility_meter), щоб "Заряд" у Статистиці мав
     // такі самі за суттю дані, як і "Розряд".
-    const chargeTitle = `${batteryName} — заряд (${unit}, без розряду)`;
-    report(`Створюю "${chargeTitle}"…`);
+    const chargeTitle = this._titles("wizard_title_charge", { name: batteryName, unit });
+    report(this._tr("wizard_step_creating", { title: chargeTitle[0] }));
     const charge = await this.ensureChargeTemplateSensor(
       sourceEntity, chargeTitle, unit, deviceClass
     );
-    report(charge.created ? `✓ ${charge.entityId}` : `↺ вже є: ${charge.entityId}`);
+    report(charge.created ? `✓ ${charge.entityId}` : this._tr("wizard_step_exists", { entity: charge.entityId }));
 
-    const chargeTotalTitle = `${batteryName} — накопичена ємність заряду`;
-    report(`Створюю "${chargeTotalTitle}"…`);
+    const chargeTotalTitle = this._titles("wizard_title_charge_total", { name: batteryName });
+    report(this._tr("wizard_step_creating", { title: chargeTotalTitle[0] }));
     const chargeTotal = await this.ensureIntegral(charge.entityId, chargeTotalTitle);
-    report(chargeTotal.created ? `✓ ${chargeTotal.entityId}` : `↺ вже є: ${chargeTotal.entityId}`);
+    report(chargeTotal.created ? `✓ ${chargeTotal.entityId}` : this._tr("wizard_step_exists", { entity: chargeTotal.entityId }));
 
     entities.charge_total = chargeTotal.entityId;
-    for (const { key, label, cycle } of CHARGE_CYCLES) {
-      const title = `${batteryName} — отримано заряду (${label.toLowerCase()})`;
-      report(`Створюю "${title}"…`);
+    for (const { key, labelKey, cycle } of CHARGE_CYCLES) {
+      const title = this._titles("wizard_title_received", { name: batteryName, periodKey: labelKey });
+      report(this._tr("wizard_step_creating", { title: title[0] }));
       const meter = await this.ensureUtilityMeter(chargeTotal.entityId, title, cycle);
-      report(meter.created ? `✓ ${meter.entityId}` : `↺ вже є: ${meter.entityId}`);
+      report(meter.created ? `✓ ${meter.entityId}` : this._tr("wizard_step_exists", { entity: meter.entityId }));
       entities[key] = meter.entityId;
     }
 
     if (chargingEntity) {
-      for (const { key, label, days } of DISCHARGE_CYCLES) {
-        const title = `${batteryName} — час розряду (${label.toLowerCase()})`;
-        report(`Створюю "${title}"…`);
+      for (const { key, labelKey, days } of DISCHARGE_CYCLES) {
+        const title = this._titles("wizard_title_discharge_time", { name: batteryName, periodKey: labelKey });
+        report(this._tr("wizard_step_creating", { title: title[0] }));
         try {
           const hs = await this.ensureHistoryStats(chargingEntity, title, ["off"], days);
-          report(hs.created ? `✓ ${hs.entityId}` : `↺ вже є: ${hs.entityId}`);
+          report(hs.created ? `✓ ${hs.entityId}` : this._tr("wizard_step_exists", { entity: hs.entityId }));
           entities[key] = hs.entityId;
         } catch (err) {
-          report(`⚠ ${title}: ${err.message || err}`);
+          report(`⚠ ${title[0]} — ${err.message || err}`);
         }
       }
-      for (const { key, label, days } of CHARGE_TIME_CYCLES) {
-        const title = `${batteryName} — час заряду (${label.toLowerCase()})`;
-        report(`Створюю "${title}"…`);
+      for (const { key, labelKey, days } of CHARGE_TIME_CYCLES) {
+        const title = this._titles("wizard_title_charge_time", { name: batteryName, periodKey: labelKey });
+        report(this._tr("wizard_step_creating", { title: title[0] }));
         try {
           const hs = await this.ensureHistoryStats(chargingEntity, title, ["on"], days);
-          report(hs.created ? `✓ ${hs.entityId}` : `↺ вже є: ${hs.entityId}`);
+          report(hs.created ? `✓ ${hs.entityId}` : this._tr("wizard_step_exists", { entity: hs.entityId }));
           entities[key] = hs.entityId;
         } catch (err) {
-          report(`⚠ ${title}: ${err.message || err}`);
+          report(`⚠ ${title[0]} — ${err.message || err}`);
         }
       }
     } else {
-      report("⏱ Час розряду і заряду пропущено (немає entities.charging)");
+      report(this._tr("wizard_time_skipped"));
     }
 
     return { entities, log };
@@ -1741,75 +1915,75 @@ class SetupWizard {
 
 const ENTITY_FIELD_GROUPS = [
   {
-    title: "Основні",
+    titleKey: "editor_group_main",
     fields: [
-      ["voltage", "Напруга", "sensor"],
-      ["current", "Струм", "sensor"],
-      ["power", "Потужність", "sensor"],
-      ["soc", "SOC (заряд, %)", "sensor"],
-      ["temperature", "Температура", "sensor"],
-      ["runtime", "Runtime (прогноз часу роботи)", "sensor"],
+      ["voltage", "editor_field_voltage", "sensor"],
+      ["current", "editor_field_current", "sensor"],
+      ["power", "editor_field_power", "sensor"],
+      ["soc", "editor_field_soc", "sensor"],
+      ["temperature", "editor_field_temperature", "sensor"],
+      ["runtime", "editor_field_runtime", "sensor"],
     ],
   },
   {
-    title: "Комірки (діагностика)",
+    titleKey: "editor_group_cells",
     fields: [
-      ["delta_cell_voltage", "Delta cell voltage", "sensor"],
-      ["max_cell_voltage", "Max cell voltage", "sensor"],
-      ["min_cell_voltage", "Min cell voltage", "sensor"],
+      ["delta_cell_voltage", "editor_field_delta_cell_voltage", "sensor"],
+      ["max_cell_voltage", "editor_field_max_cell_voltage", "sensor"],
+      ["min_cell_voltage", "editor_field_min_cell_voltage", "sensor"],
     ],
   },
   {
-    title: "Статус і діагностика BMS",
+    titleKey: "editor_group_status",
     fields: [
-      ["charging", "Заряджається (binary_sensor)", "binary_sensor"],
-      ["balancer", "Балансир", "binary_sensor"],
-      ["heater", "Нагрівач", "binary_sensor"],
-      ["problem", "Проблема", "binary_sensor"],
-      ["problem_severity", "Problem severity", "sensor"],
-      ["problem_description", "Problem description", "sensor"],
-      ["charge_mosfet", "Charge MOSFET", "binary_sensor"],
-      ["discharge_mosfet", "Discharge MOSFET", "binary_sensor"],
-      ["link_quality", "Link quality", "sensor"],
-      ["rssi", "RSSI", "sensor"],
-      ["charge_cycles", "Цикли заряду", "sensor"],
-      ["design_capacity", "Номінальна ємність (Ah)", "sensor"],
-      ["cycle_capacity", "Stored Energy / Cycle capacity (Wh)", "sensor"],
-      ["soh", "SOH / Battery health (%)", "sensor"],
+      ["charging", "editor_field_charging", "binary_sensor"],
+      ["balancer", "editor_field_balancer", "binary_sensor"],
+      ["heater", "editor_field_heater", "binary_sensor"],
+      ["problem", "editor_field_problem", "binary_sensor"],
+      ["problem_severity", "editor_field_problem_severity", "sensor"],
+      ["problem_description", "editor_field_problem_description", "sensor"],
+      ["charge_mosfet", "editor_field_charge_mosfet", "binary_sensor"],
+      ["discharge_mosfet", "editor_field_discharge_mosfet", "binary_sensor"],
+      ["link_quality", "editor_field_link_quality", "sensor"],
+      ["rssi", "editor_field_rssi", "sensor"],
+      ["charge_cycles", "editor_field_charge_cycles", "sensor"],
+      ["design_capacity", "editor_field_design_capacity", "sensor"],
+      ["cycle_capacity", "editor_field_cycle_capacity", "sensor"],
+      ["soh", "editor_field_soh", "sensor"],
     ],
   },
   {
-    title: "Використана ємність — розряд (можна заповнити майстром нижче)",
+    titleKey: "editor_group_capacity",
     fields: [
-      ["capacity_daily", "Сьогодні", "sensor"],
-      ["capacity_weekly", "Тиждень", "sensor"],
-      ["capacity_monthly", "Місяць", "sensor"],
-      ["capacity_total", "Всього", "sensor"],
+      ["capacity_daily", "stats_today", "sensor"],
+      ["capacity_weekly", "stats_week", "sensor"],
+      ["capacity_monthly", "stats_month", "sensor"],
+      ["capacity_total", "stats_total", "sensor"],
     ],
   },
   {
-    title: "Отримано ємності — заряд (можна заповнити майстром нижче)",
+    titleKey: "editor_group_charge",
     fields: [
-      ["charge_daily", "Сьогодні", "sensor"],
-      ["charge_weekly", "Тиждень", "sensor"],
-      ["charge_monthly", "Місяць", "sensor"],
-      ["charge_total", "Всього", "sensor"],
+      ["charge_daily", "stats_today", "sensor"],
+      ["charge_weekly", "stats_week", "sensor"],
+      ["charge_monthly", "stats_month", "sensor"],
+      ["charge_total", "stats_total", "sensor"],
     ],
   },
   {
-    title: "Час розряду (можна заповнити майстром нижче)",
+    titleKey: "editor_group_discharge_time",
     fields: [
-      ["discharge_time_daily", "Сьогодні", "sensor"],
-      ["discharge_time_weekly", "Тиждень", "sensor"],
-      ["discharge_time_monthly", "Місяць", "sensor"],
+      ["discharge_time_daily", "stats_today", "sensor"],
+      ["discharge_time_weekly", "stats_week", "sensor"],
+      ["discharge_time_monthly", "stats_month", "sensor"],
     ],
   },
   {
-    title: "Час заряду (можна заповнити майстром нижче)",
+    titleKey: "editor_group_charge_time",
     fields: [
-      ["charge_time_daily", "Сьогодні", "sensor"],
-      ["charge_time_weekly", "Тиждень", "sensor"],
-      ["charge_time_monthly", "Місяць", "sensor"],
+      ["charge_time_daily", "stats_today", "sensor"],
+      ["charge_time_weekly", "stats_week", "sensor"],
+      ["charge_time_monthly", "stats_month", "sensor"],
     ],
   },
 ];
@@ -1858,9 +2032,9 @@ function statusLabelText(status, t) {
   );
 }
 
-function chargeFlowState(statusLabel) {
-  if (typeof statusLabel === "string" && statusLabel.startsWith("Заряджається")) return "charging";
-  if (typeof statusLabel === "string" && statusLabel.startsWith("Розряджається")) return "discharging";
+function chargeFlowState(status) {
+  const state = status && typeof status === "object" ? status.state : status;
+  if (state === "charging" || state === "discharging") return state;
   return null;
 }
 
@@ -1873,6 +2047,9 @@ class HaBmsBleCardEditor extends HTMLElement {
     const lang = this._effectiveLang();
     const dict = I18N[lang] || I18N.en || I18N.uk;
     return dict[key] || I18N.en[key] || I18N.uk[key] || key;
+  }
+  _tf(key, params) {
+    return fillI18n(this._t(key), params);
   }
   setConfig(config) {
     this._config = { ...config };
@@ -1990,11 +2167,11 @@ class HaBmsBleCardEditor extends HTMLElement {
 
   async _runWizard() {
     if (!this._hass) return;
-    const wizard = new SetupWizard(this._hass);
+    const wizard = new SetupWizard(this._hass, this._effectiveLang());
     if (!wizard.isAdmin) {
       this._wizardStatus = {
         ok: false,
-        text: "Потрібні права адміністратора HA, щоб створювати helper-сенсори. Скористайтесь мануальною інструкцією в README.",
+        text: this._t("editor_wizard_err_admin"),
       };
       this._render();
       return;
@@ -2006,26 +2183,26 @@ class HaBmsBleCardEditor extends HTMLElement {
     const batteryName = (this._config.name && this._config.name.trim()) || "BMS Battery";
 
     this._wizardBusy = true;
-    this._wizardStatus = { ok: true, text: "Запускаю…", lines: [] };
+    this._wizardStatus = { ok: true, text: this._t("editor_wizard_starting"), lines: [] };
     this._render();
 
     const progressLines = [];
     try {
       const { entities, log } = await wizard.run(source, sourceKind, e.charging, batteryName, (msg) => {
         progressLines.push(msg);
-        this._wizardStatus = { ok: true, text: "Створення…", lines: [...progressLines] };
+        this._wizardStatus = { ok: true, text: this._t("editor_wizard_progress"), lines: [...progressLines] };
         this._render();
       });
       this._update("entities", { ...this._entities(), ...entities });
       this._wizardStatus = {
         ok: true,
-        text: "Готово! Сенсори додано в конфіг картки.",
+        text: this._t("editor_wizard_done"),
         lines: log,
       };
     } catch (err) {
       this._wizardStatus = {
         ok: false,
-        text: `Не вдалося створити сенсори автоматично (${err && err.message ? err.message : err}). Скористайтесь мануальною інструкцією в README — розділ "Helper-сенсори вручну".`,
+        text: `${this._t("editor_wizard_err_auto")} (${escapeHtml(err && err.message ? err.message : String(err))}). ${this._t("editor_wizard_err_manual")}`,
       };
     }
     this._wizardBusy = false;
@@ -2034,18 +2211,18 @@ class HaBmsBleCardEditor extends HTMLElement {
 
   _renderWizard() {
     if (this._wizardAlreadyConfigured()) {
-      return `<p style="font-size:12px; opacity:0.7; margin:0;">✓ Сенсори споживання (заряд і розряд)${
-        this._entities().charging ? " і часу заряду/розряду" : ""
-      } вже налаштовані.</p>`;
+      return `<p style="font-size:12px; opacity:0.7; margin:0;">${
+        this._t(this._entities().charging ? "editor_wizard_configured_time" : "editor_wizard_configured")
+      }</p>`;
     }
     if (!this._wizardEligible()) {
-      return `<p style="font-size:12px; opacity:0.7; margin:0;">Вкажіть Потужність (або Струм) вище, щоб можна було створити сенсори споживання.</p>`;
+      return `<p style="font-size:12px; opacity:0.7; margin:0;">${this._t("editor_wizard_err_power")}</p>`;
     }
     const hasCharging = !!this._entities().charging;
     const statusHtml = this._wizardStatus
       ? `<div style="font-size:12px; margin-top:8px; color:${this._wizardStatus.ok ? "var(--primary-text-color)" : "var(--error-color,#E24B4A)"};">
           <div>${this._wizardStatus.text}</div>
-          ${(this._wizardStatus.lines || []).map((l) => `<div style="opacity:0.7;">${l}</div>`).join("")}
+          ${(this._wizardStatus.lines || []).map((l) => `<div style="opacity:0.7;">${escapeHtml(l)}</div>`).join("")}
         </div>`
       : "";
     return `
@@ -2053,15 +2230,10 @@ class HaBmsBleCardEditor extends HTMLElement {
         <button id="wizard-btn" ${this._wizardBusy ? "disabled" : ""}
           style="width:100%; padding:10px; border-radius:8px; border:none; cursor:pointer;
           background: var(--primary-color, #0F6E56); color: white; font-size:13px;">
-          ${this._wizardBusy ? "Створюю…" : "Створити сенсори заряду/розряду"}
+          ${this._wizardBusy ? this._t("editor_wizard_creating") : this._t("editor_wizard_btn_create")}
         </button>
         <p style="font-size:11px; opacity:0.6; margin:6px 0 0;">
-          Створить helper-сенсори ємності розряду і заряду окремо (накопичена +
-          сьогодні/тиждень/місяць для кожного)${
-            hasCharging
-              ? " та часу розряду і заряду (сьогодні/тиждень/місяць для кожного)"
-              : " — для часу розряду/заряду вкажіть сенсор \"Заряджається\" у розділі \"Статус і діагностика BMS\" вище"
-          } через вбудований механізм Helpers у HA. Потрібні admin-права.
+          ${this._t(hasCharging ? "editor_wizard_desc_time" : "editor_wizard_desc_no_time")}
         </p>
         ${statusHtml}
       </div>
@@ -2085,25 +2257,25 @@ class HaBmsBleCardEditor extends HTMLElement {
     let hint;
     if (manual) {
       hint = auto
-        ? `<div class="bms-auto-hint">вручну (авто було: <code>${auto}</code>)</div>`
-        : `<div class="bms-auto-hint">вручну</div>`;
+        ? `<div class="bms-auto-hint">${this._tf("editor_hint_manual_was", { entity: `<code>${auto}</code>` })}</div>`
+        : `<div class="bms-auto-hint">${this._t("editor_hint_manual")}</div>`;
     } else if (auto && !autoMap[key] && registryInfo && registryInfo.disabledBy) {
       // Знайдено лише через повний реєстр, і сутність вимкнена за
       // замовчуванням у HA — сама по собі вона не даватиме значень, доки
       // користувач її не увімкне.
-      hint = `<div class="bms-auto-hint bms-auto-miss">знайдено <code>${auto}</code>, але сутність вимкнена за замовчуванням — увімкніть її в HA (Налаштування → Пристрої та сервіси → Сутності), щоб бачити значення</div>`;
+      hint = `<div class="bms-auto-hint bms-auto-miss">${this._tf("editor_hint_disabled", { entity: `<code>${auto}</code>` })}</div>`;
     } else if (auto) {
-      hint = `<div class="bms-auto-hint">✓ авто: <code>${auto}</code></div>`;
+      hint = `<div class="bms-auto-hint">${this._tf("editor_hint_auto", { entity: `<code>${auto}</code>` })}</div>`;
     } else if (this._fullRegistry && this._fullRegistry.deviceId === deviceId && this._fullRegistry.status === "loading") {
-      hint = `<div class="bms-auto-hint">пошук…</div>`;
+      hint = `<div class="bms-auto-hint">${this._t("editor_hint_searching")}</div>`;
     } else if (registryChecked && HARDWARE_DEPENDENT_FIELDS.has(key)) {
       // Перевірили і в hass.entities, і в повному реєстрі (config/entity_registry/list,
       // без фільтра за disabled_by) — сутності немає ЗОВСІМ. Для цих полів
       // це майже завжди означає, що ваша конкретна модель BMS не передає
       // цей параметр по BLE, і сутність у BMS_BLE-HA просто не створюється.
-      hint = `<div class="bms-auto-hint bms-auto-miss">сутність не створена — ваша BMS-плата (драйвер aiobmsble), ймовірно, не передає ці дані по BLE. Це нормально: не всі виробники підтримують цю функцію (підтверджено, наприклад, для JK BMS). Можете лишити поле порожнім.</div>`;
+      hint = `<div class="bms-auto-hint bms-auto-miss">${this._t("editor_hint_hw_missing")}</div>`;
     } else {
-      hint = `<div class="bms-auto-hint bms-auto-miss">не знайдено автоматично</div>`;
+      hint = `<div class="bms-auto-hint bms-auto-miss">${this._t("editor_hint_not_found")}</div>`;
     }
     if (this._hasEntityPicker()) {
       // ha-entity-picker сам малює свій label (Material floating label,
@@ -2120,7 +2292,7 @@ class HaBmsBleCardEditor extends HTMLElement {
     }
     return `
       <div class="bms-field" data-key="${key}">
-        <div class="bms-field-label">${label}</div>
+        <div class="bms-field-label">${this._t(label)}</div>
         <input data-key="${key}" type="text" value="${value}" placeholder="entity_id"
           style="width:100%; box-sizing:border-box;" />
         ${hint}
@@ -2147,16 +2319,16 @@ class HaBmsBleCardEditor extends HTMLElement {
     if (effectiveId) {
       const auto = this._hass ? autoDiscoverEntities(this._hass, effectiveId) : {};
       const keys = Object.keys(auto).filter((k) => auto[k]);
-      note = `✓ Пристрій: <b>${this._deviceLabel(effectiveId)}</b> — автоматично знайдено ${keys.length} сенсорів (SOC, напруга, струм, комірки…). Ручні поля нижче не потрібні.`;
+      note = this._tf("editor_device_found", { name: `<b>${escapeHtml(this._deviceLabel(effectiveId))}</b>`, count: keys.length });
     } else if (autoIds.length > 1) {
-      note = `Знайдено ${autoIds.length} акумуляторів BMS_BLE-HA — оберіть потрібний.`;
+      note = this._tf("editor_device_many", { count: autoIds.length });
     } else {
-      note = `Акумулятор BMS_BLE-HA не знайдено. Встановіть інтеграцію і підключіть батарею, або вкажіть device_id.`;
+      note = this._t("editor_device_none");
     }
     // Always show a clear select of BMS devices (filters to our integration)
     const select = `
       <select id="bms-device-select" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--divider-color,#333);background:var(--card-background-color);color:var(--primary-text-color);">
-        <option value="">— оберіть акумулятор —</option>
+        <option value="">${this._t("editor_device_select")}</option>
         ${options}
       </select>`;
     return `
@@ -2169,7 +2341,7 @@ class HaBmsBleCardEditor extends HTMLElement {
     return ENTITY_FIELD_GROUPS.map(
       (group) => `
       <details class="bms-group">
-        <summary>${group.title}</summary>
+        <summary>${this._t(group.titleKey)}</summary>
         <div class="bms-group-grid">
           ${group.fields.map(([key, label, domain]) => this._renderEntityField(key, label, domain)).join("")}
         </div>
@@ -2197,7 +2369,7 @@ class HaBmsBleCardEditor extends HTMLElement {
                     style="width:100%; box-sizing:border-box;" />`
             }
           </div>
-          <button type="button" class="bms-cell-remove" data-cell-index="${idx}" title="Прибрати"
+          <button type="button" class="bms-cell-remove" data-cell-index="${idx}" title="${this._t("editor_cell_remove")}"
             style="border:none; background:transparent; cursor:pointer; color:var(--error-color,#E24B4A); font-size:16px;">✕</button>
         </div>
       `
@@ -2205,10 +2377,9 @@ class HaBmsBleCardEditor extends HTMLElement {
       .join("");
     return `
       <details class="bms-group">
-        <summary>Окремі сенсори напруги комірок (опційно)</summary>
+        <summary>${this._t("editor_cells_title")}</summary>
         <p style="font-size:11px; opacity:0.6; margin:4px 0 8px;">
-          Не обов'язково: якщо залишити порожнім, картка сама візьме масив напруг
-          з атрибута <code>cell_voltages</code> сенсора Delta cell voltage вище.
+          ${this._t("editor_cells_desc")}
         </p>
         <div class="bms-cell-list">${rows}</div>
         <button type="button" id="cell-add-btn"
@@ -2737,7 +2908,7 @@ class HaBmsBleCardEditor extends HTMLElement {
       if (devPicker) {
         devPicker.hass = this._hass;
         devPicker.value = entities.device_id || "";
-        devPicker.label = "Акумулятор (BMS_BLE-HA)";
+        devPicker.label = this._t("editor_device_picker");
         devPicker.addEventListener("value-changed", (ev) => {
           if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
           this._updateEntity("device_id", ev.detail.value || undefined);
@@ -2760,7 +2931,8 @@ class HaBmsBleCardEditor extends HTMLElement {
       if (picker) {
         picker.hass = this._hass;
         picker.value = displayEntities[key] || "";
-        picker.label = ENTITY_FIELD_GROUPS.flatMap((g) => g.fields).find((f) => f[0] === key)?.[1] || key;
+        const labelKey = ENTITY_FIELD_GROUPS.flatMap((g) => g.fields).find((f) => f[0] === key)?.[1];
+        picker.label = labelKey ? this._t(labelKey) : key;
         if (domain) picker.includeDomains = [domain];
         picker.allowCustomEntity = true;
         picker.addEventListener("value-changed", (ev) => {
@@ -2779,7 +2951,7 @@ class HaBmsBleCardEditor extends HTMLElement {
       const idx = Number(picker.dataset.cellIndex);
       picker.hass = this._hass;
       picker.value = this._cellVoltagesList()[idx] || "";
-      picker.label = `Комірка ${idx + 1}`;
+      picker.label = this._tf("editor_cell_label", { n: idx + 1 });
       picker.includeDomains = ["sensor"];
       picker.allowCustomEntity = true;
       picker.addEventListener("value-changed", (ev) => {
@@ -3040,7 +3212,7 @@ class HaBmsBleCard extends HTMLElement {
     const temp = stateOf(this._hass, this._e("temperature"));
     const status = this._statusInfo();
     const statusSc = this._statusColorVars(status.color);
-    const flowState = chargeFlowState(status.label);
+    const flowState = chargeFlowState(status);
 
     const mini = this.querySelector(".bms-mini");
     if (mini) {
@@ -3162,7 +3334,7 @@ class HaBmsBleCard extends HTMLElement {
       const showEta = status.color === "success" || status.color === "warning";
       const etaLabelText = flowState === "charging" ? t("eta_to_full_charge") : (flowState === "discharging" ? t("eta_to_discharge") : "");
       const probPart = status.color === "danger" ? this._problemText(t) : "";
-      const etaPart = showEta ? `${etaLabelText}${eta.seconds !== undefined ? ": ~" + secondsToHuman(eta.seconds) : ""}` : "";
+      const etaPart = showEta ? `${etaLabelText}${eta.seconds !== undefined ? ": ~" + secondsToHuman(eta.seconds, t) : ""}` : "";
       const balancingOn = this._balancingActive();
       const st = this._cellsStats();
       const balPart = balancingOn ? `${haIcon("ti-topology-star-3", 12)} ${t("balancing")}${st ? ` (${st.cells.map((v) => (Number.isFinite(v) ? v.toFixed(3) : "—")).join(", ")} ${t("unit_v")}, Δ${st.delta.toFixed(3)} ${t("unit_v")})` : ""}` : "";
@@ -3489,7 +3661,7 @@ class HaBmsBleCard extends HTMLElement {
     const bmsMode = String(rawMode).toLowerCase();
     const problemCode = attrOf(this._hass, this._e("problem"), "problem_code");
 
-    if (problem === "on") return { label: "Проблема", icon: "ti-alert-triangle", color: "danger", problemCode, mode: bmsMode };
+    if (problem === "on") return { state: "problem", label: this._t("status_problem"), icon: "ti-alert-triangle", color: "danger", problemCode, mode: bmsMode };
 
     let phase = "";
     if (rawMode === 0 || bmsMode === "0" || bmsMode === "bulk") phase = " (Bulk)";
@@ -3497,10 +3669,10 @@ class HaBmsBleCard extends HTMLElement {
     else if (rawMode === 2 || bmsMode === "2" || bmsMode === "float") phase = " (Float)";
 
     if (bmsMode === "charging" || charging === "on" || current > 0.3) {
-      return { label: `Заряджається${phase}`, icon: "ti-bolt", color: "success", mode: bmsMode };
+      return { state: "charging", label: `${this._t("status_charging")}${phase}`, icon: "ti-bolt", color: "success", mode: bmsMode };
     }
-    if (bmsMode === "discharging" || current < -0.3) return { label: "Розряджається", icon: "ti-bolt-off", color: "warning", mode: bmsMode };
-    return { label: "У простої", icon: "ti-pause", color: "neutral", mode: bmsMode };
+    if (bmsMode === "discharging" || current < -0.3) return { state: "discharging", label: this._t("status_discharging"), icon: "ti-bolt-off", color: "warning", mode: bmsMode };
+    return { state: "idle", label: this._t("status_idle"), icon: "ti-pause", color: "neutral", mode: bmsMode };
   }
 
   _setHomeSection(key, val) {
@@ -3807,7 +3979,7 @@ class HaBmsBleCard extends HTMLElement {
     const showDuration = hasCurrent || durPeriod !== undefined || durAllTime !== undefined || this._statsAllTimeDurationInFlight;
 
     const btnOrVal = durAllTime !== undefined
-      ? `<span class="v">${secondsToHuman(durAllTime)}</span>`
+      ? `<span class="v">${secondsToHuman(durAllTime, (k) => this._t(k))}</span>`
       : `<button type="button" class="bms-btn-calc-30d" ${this._statsAllTimeDurationInFlight ? "disabled" : ""}>
           ${this._statsAllTimeDurationInFlight ? this._t("stats_calculating") : this._t("stats_calc_30d")}
         </button>`;
@@ -3817,7 +3989,7 @@ class HaBmsBleCard extends HTMLElement {
       <div class="usage-grid stats-summary-grid">
         ${durPeriod !== undefined ? `<div class="usage-card">
           <div class="lbl">${this._t("stats_period_sum")}</div>
-          <div class="val-row"><span class="v">${secondsToHuman(durPeriod)}</span></div>
+          <div class="val-row"><span class="v">${secondsToHuman(durPeriod, (k) => this._t(k))}</span></div>
         </div>` : ""}
         <div class="usage-card">
           <div class="lbl">${this._t("stats_duration_30d")}</div>
@@ -4059,7 +4231,7 @@ class HaBmsBleCard extends HTMLElement {
     const cellBitmask = this._cellBitmask();
     const status = this._statusInfo();
     const statusSc = this._statusColorVars(status.color);
-    const flowState = chargeFlowState(status.label);
+    const flowState = chargeFlowState(status);
     const eta = this._etaInfo();
     const showEta = status.color === "success" || status.color === "warning";
     const socPct = soc !== null ? soc : 0;
@@ -4229,7 +4401,7 @@ class HaBmsBleCard extends HTMLElement {
               <div class="l1">${statusLabelText(status, t)}</div>
               ${(() => {
                 const probPart = status.color === "danger" ? this._problemText(t) : "";
-                const etaPart = showEta ? `${etaLabelText}${eta.seconds !== undefined ? ": ~" + secondsToHuman(eta.seconds) : ""}` : "";
+                const etaPart = showEta ? `${etaLabelText}${eta.seconds !== undefined ? ": ~" + secondsToHuman(eta.seconds, t) : ""}` : "";
                 const balPart = balancingOn ? `${haIcon("ti-topology-star-3", 12)} ${t("balancing")}${st ? ` (${st.cells.map((v) => (Number.isFinite(v) ? v.toFixed(3) : "—")).join(", ")} ${t("unit_v")}, Δ${st.delta.toFixed(3)} ${t("unit_v")})` : ""}` : "";
                 const line2 = [probPart, etaPart, balPart].filter(Boolean).join(" · ");
                 return line2 ? `<div class="l2">${line2}</div>` : "";
@@ -4301,7 +4473,7 @@ class HaBmsBleCard extends HTMLElement {
               addRow(t("lbl_remaining"), remainingAh !== undefined ? `${fmt(remainingAh, 1)} ${t("unit_ah")}` : undefined);
               addRow(t("lbl_cycles"), cycles !== undefined ? `${fmt(cycles, 0)}` : undefined, this._e("charge_cycles"));
               addRow(t("lbl_stored_energy"), stored !== undefined ? `${fmt(stored, 0)} Wh` : undefined, this._e("cycle_capacity"));
-              addRow(t("lbl_runtime"), runtimeVal !== undefined ? `~${secondsToHuman(Number(runtimeVal))}` : undefined, this._e("runtime"));
+              addRow(t("lbl_runtime"), runtimeVal !== undefined ? `~${secondsToHuman(Number(runtimeVal), t)}` : undefined, this._e("runtime"));
               addRow(t("lbl_balance_current"), balanceCur !== undefined ? `${fmt(balanceCur, 2)} A` : undefined, this._e("current"));
               addRow(t("lbl_heater_current"), heaterCur !== undefined ? `${fmt(heaterCur, 2)} A` : undefined, this._e("current"));
               addRow(t("lbl_link_quality"), link !== undefined ? `${fmt(link, 0)}%` : undefined, this._e("link_quality"));
@@ -6073,6 +6245,7 @@ if (typeof module !== "undefined" && module.exports) {
     activeBalancingCells,
     moreInfoAttr,
     chargeFlowState,
+    SetupWizard,
     CELL_VOLTAGE_RANGE,
     DEFAULT_THRESHOLDS,
     BMS_BLE_DOMAIN,
